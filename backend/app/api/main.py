@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import threading
+import time
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
 
@@ -52,12 +54,13 @@ async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
 
 
 def _seed_if_empty() -> None:
+    time.sleep(int(os.getenv("SEED_DELAY_S", "20")))  # let the port open and /health pass before the heavy first run
     try:
         with session_scope() as s:
             empty = not repo.latest_forecasts(s)
         if empty:
             log.info("empty database: running first analysis from live sources")
-            runner.analyse_all(kind="seed")
+            runner.analyse_all(kind="seed", workers=int(os.getenv("SEED_WORKERS", "2")))
     except Exception:  # noqa: BLE001
         log.exception("boot seed failed")
 

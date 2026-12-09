@@ -15,3 +15,5 @@ frontend/test-results/
 uvicorn.log
 vite.log
 CLAUDE.md
+backend/.coverage
+backend/data/

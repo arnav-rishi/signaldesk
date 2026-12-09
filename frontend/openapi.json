@@ -1,0 +1,2819 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "SignalDesk API",
+  "description": "Education and research only. Not investment advice. Paper trades only.",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/companies": {
+   "get": {
+    "summary": "Companies",
+    "operationId": "companies_companies_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_list_Company__"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/companies/{ticker}/forecast": {
+   "get": {
+    "summary": "Forecast",
+    "operationId": "forecast_companies__ticker__forecast_get",
+    "parameters": [
+     {
+      "name": "ticker",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Ticker"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_Forecast_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/companies/{ticker}/prices": {
+   "get": {
+    "summary": "Prices",
+    "operationId": "prices_companies__ticker__prices_get",
+    "parameters": [
+     {
+      "name": "ticker",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Ticker"
+      }
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 260,
+       "minimum": 5,
+       "default": 30,
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_dict_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/debate/{run}": {
+   "get": {
+    "summary": "Debate",
+    "operationId": "debate_debate__run__get",
+    "parameters": [
+     {
+      "name": "run",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run"
+      }
+     },
+     {
+      "name": "ticker",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "HDFCBANK",
+       "title": "Ticker"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_Debate_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/evidence/{run}": {
+   "get": {
+    "summary": "Evidence",
+    "operationId": "evidence_evidence__run__get",
+    "parameters": [
+     {
+      "name": "run",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run"
+      }
+     },
+     {
+      "name": "ticker",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "HDFCBANK",
+       "title": "Ticker"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_EvidenceView_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/integrity/{run}": {
+   "get": {
+    "summary": "Integrity",
+    "operationId": "integrity_integrity__run__get",
+    "parameters": [
+     {
+      "name": "run",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run"
+      }
+     },
+     {
+      "name": "ticker",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Ticker"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_IntegrityReport_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/portfolio": {
+   "get": {
+    "summary": "Get Portfolio",
+    "operationId": "get_portfolio_portfolio_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_Portfolio_"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/portfolio/check": {
+   "post": {
+    "summary": "Portfolio Check",
+    "operationId": "portfolio_check_portfolio_check_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TradeTicket"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_TradeCheck_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/calibration": {
+   "get": {
+    "summary": "Calibration",
+    "operationId": "calibration_calibration_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_Calibration_"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/runs": {
+   "get": {
+    "summary": "Runs",
+    "operationId": "runs_runs_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_list_RunSummary__"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/runs/{run_id}": {
+   "get": {
+    "summary": "Run Detail",
+    "operationId": "run_detail_runs__run_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_RunDiff_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/glossary": {
+   "get": {
+    "summary": "Glossary",
+    "operationId": "glossary_glossary_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_dict_"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/presets": {
+   "get": {
+    "summary": "Presets",
+    "operationId": "presets_presets_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_list_PresetOut__"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/presets/poisoned.pdf": {
+   "get": {
+    "summary": "Poisoned File",
+    "operationId": "poisoned_file_presets_poisoned_pdf_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/feed/items": {
+   "post": {
+    "summary": "Add Feed Item",
+    "operationId": "add_feed_item_feed_items_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_add_feed_item_feed_items_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope_FeedItem_"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/analysis/rerun": {
+   "post": {
+    "summary": "Rerun",
+    "operationId": "rerun_analysis_rerun_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RerunIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "AgentArgument": {
+    "properties": {
+     "arg_id": {
+      "type": "string",
+      "title": "Arg Id"
+     },
+     "agent": {
+      "type": "string",
+      "enum": [
+       "bull",
+       "bear",
+       "risk",
+       "macro"
+      ],
+      "title": "Agent"
+     },
+     "round": {
+      "type": "string",
+      "enum": [
+       "opening",
+       "rebuttal"
+      ],
+      "title": "Round"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "claim_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Claim Ids"
+     },
+     "valid": {
+      "type": "boolean",
+      "title": "Valid",
+      "default": true
+     },
+     "stance": {
+      "type": "string",
+      "enum": [
+       "positive",
+       "negative",
+       "cautious",
+       "neutral"
+      ],
+      "title": "Stance",
+      "default": "neutral"
+     }
+    },
+    "type": "object",
+    "required": [
+     "arg_id",
+     "agent",
+     "round",
+     "text",
+     "claim_ids",
+     "valid",
+     "stance"
+    ],
+    "title": "AgentArgument"
+   },
+   "Body_add_feed_item_feed_items_post": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type",
+      "default": "news"
+     },
+     "source_name": {
+      "type": "string",
+      "title": "Source Name",
+      "default": ""
+     },
+     "source_url": {
+      "type": "string",
+      "title": "Source Url",
+      "default": ""
+     },
+     "published_at": {
+      "type": "string",
+      "title": "Published At",
+      "default": ""
+     },
+     "text": {
+      "type": "string",
+      "title": "Text",
+      "default": ""
+     },
+     "ticker": {
+      "type": "string",
+      "title": "Ticker",
+      "default": ""
+     },
+     "file": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "binary",
+        "contentMediaType": "application/octet-stream"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "title": "Body_add_feed_item_feed_items_post"
+   },
+   "Calibration": {
+    "properties": {
+     "brier": {
+      "type": "number",
+      "title": "Brier"
+     },
+     "naive_brier": {
+      "type": "number",
+      "title": "Naive Brier"
+     },
+     "hit_rate": {
+      "type": "number",
+      "title": "Hit Rate"
+     },
+     "n_predictions": {
+      "type": "integer",
+      "title": "N Predictions"
+     },
+     "bins": {
+      "items": {
+       "$ref": "#/components/schemas/CalibrationPoint"
+      },
+      "type": "array",
+      "title": "Bins"
+     },
+     "past": {
+      "items": {
+       "$ref": "#/components/schemas/PastForecast"
+      },
+      "type": "array",
+      "title": "Past"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "generated_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Generated At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "brier",
+     "naive_brier",
+     "hit_rate",
+     "n_predictions",
+     "bins",
+     "past",
+     "note",
+     "generated_at"
+    ],
+    "title": "Calibration"
+   },
+   "CalibrationPoint": {
+    "properties": {
+     "bin_low": {
+      "type": "number",
+      "title": "Bin Low"
+     },
+     "bin_high": {
+      "type": "number",
+      "title": "Bin High"
+     },
+     "mean_predicted": {
+      "type": "number",
+      "title": "Mean Predicted"
+     },
+     "observed_freq": {
+      "type": "number",
+      "title": "Observed Freq"
+     },
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "bin_low",
+     "bin_high",
+     "mean_predicted",
+     "observed_freq",
+     "count"
+    ],
+    "title": "CalibrationPoint"
+   },
+   "Chunk": {
+    "properties": {
+     "chunk_id": {
+      "type": "string",
+      "title": "Chunk Id"
+     },
+     "start": {
+      "type": "integer",
+      "title": "Start"
+     },
+     "end": {
+      "type": "integer",
+      "title": "End"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chunk_id",
+     "start",
+     "end",
+     "page"
+    ],
+    "title": "Chunk"
+   },
+   "Citation": {
+    "properties": {
+     "doc_id": {
+      "type": "string",
+      "title": "Doc Id"
+     },
+     "start": {
+      "type": "integer",
+      "title": "Start"
+     },
+     "end": {
+      "type": "integer",
+      "title": "End"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     },
+     "page": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Page"
+     },
+     "paragraph": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paragraph"
+     }
+    },
+    "type": "object",
+    "required": [
+     "doc_id",
+     "start",
+     "end",
+     "quote",
+     "page",
+     "paragraph"
+    ],
+    "title": "Citation"
+   },
+   "Claim": {
+    "properties": {
+     "claim_id": {
+      "type": "string",
+      "title": "Claim Id"
+     },
+     "fact": {
+      "type": "string",
+      "title": "Fact"
+     },
+     "citation": {
+      "$ref": "#/components/schemas/Citation"
+     },
+     "tier": {
+      "type": "integer",
+      "enum": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "title": "Tier"
+     },
+     "numbers": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Numbers"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "supported",
+       "partial",
+       "unsupported"
+      ],
+      "title": "Status",
+      "default": "supported"
+     },
+     "drop_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Drop Reason"
+     },
+     "eligible": {
+      "type": "boolean",
+      "title": "Eligible",
+      "default": false
+     },
+     "verifier": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Verifier"
+     }
+    },
+    "type": "object",
+    "required": [
+     "claim_id",
+     "fact",
+     "citation",
+     "tier",
+     "numbers",
+     "status",
+     "drop_reason",
+     "eligible",
+     "verifier"
+    ],
+    "title": "Claim"
+   },
+   "Company": {
+    "properties": {
+     "ticker": {
+      "type": "string",
+      "title": "Ticker"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "sector": {
+      "type": "string",
+      "title": "Sector"
+     },
+     "last_price": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Price"
+     },
+     "change_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change Pct"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ticker",
+     "name",
+     "sector",
+     "last_price",
+     "change_pct"
+    ],
+    "title": "Company"
+   },
+   "Debate": {
+    "properties": {
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "ticker": {
+      "type": "string",
+      "title": "Ticker"
+     },
+     "arguments": {
+      "items": {
+       "$ref": "#/components/schemas/AgentArgument"
+      },
+      "type": "array",
+      "title": "Arguments"
+     },
+     "verdict": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/JudgeVerdict"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "discarded_arguments": {
+      "type": "integer",
+      "title": "Discarded Arguments",
+      "default": 0
+     },
+     "llm_available": {
+      "type": "boolean",
+      "title": "Llm Available",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "ticker",
+     "arguments",
+     "verdict",
+     "discarded_arguments",
+     "llm_available"
+    ],
+    "title": "Debate"
+   },
+   "Envelope_Calibration_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/Calibration"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[Calibration]"
+   },
+   "Envelope_Debate_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/Debate"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[Debate]"
+   },
+   "Envelope_EvidenceView_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/EvidenceView"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[EvidenceView]"
+   },
+   "Envelope_FeedItem_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/FeedItem"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[FeedItem]"
+   },
+   "Envelope_Forecast_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/Forecast"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[Forecast]"
+   },
+   "Envelope_IntegrityReport_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/IntegrityReport"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[IntegrityReport]"
+   },
+   "Envelope_Portfolio_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/Portfolio"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[Portfolio]"
+   },
+   "Envelope_RunDiff_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/RunDiff"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[RunDiff]"
+   },
+   "Envelope_TradeCheck_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/TradeCheck"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[TradeCheck]"
+   },
+   "Envelope_dict_": {
+    "properties": {
+     "data": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Data"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[dict]"
+   },
+   "Envelope_list_Company__": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/Company"
+      },
+      "type": "array",
+      "title": "Data"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[list[Company]]"
+   },
+   "Envelope_list_PresetOut__": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/PresetOut"
+      },
+      "type": "array",
+      "title": "Data"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[list[PresetOut]]"
+   },
+   "Envelope_list_RunSummary__": {
+    "properties": {
+     "data": {
+      "items": {
+       "$ref": "#/components/schemas/RunSummary"
+      },
+      "type": "array",
+      "title": "Data"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[list[RunSummary]]"
+   },
+   "EvidenceView": {
+    "properties": {
+     "ticker": {
+      "type": "string",
+      "title": "Ticker"
+     },
+     "documents": {
+      "items": {
+       "$ref": "#/components/schemas/SourceDocument"
+      },
+      "type": "array",
+      "title": "Documents"
+     },
+     "claims": {
+      "items": {
+       "$ref": "#/components/schemas/Claim"
+      },
+      "type": "array",
+      "title": "Claims"
+     },
+     "drafted": {
+      "type": "integer",
+      "title": "Drafted"
+     },
+     "dropped": {
+      "type": "integer",
+      "title": "Dropped"
+     },
+     "dropped_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Dropped Reasons"
+     },
+     "sources": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sources"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ticker",
+     "documents",
+     "claims",
+     "drafted",
+     "dropped",
+     "dropped_reasons",
+     "sources"
+    ],
+    "title": "EvidenceView"
+   },
+   "FeedItem": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "news",
+       "filing",
+       "social",
+       "document"
+      ],
+      "title": "Type",
+      "default": "news"
+     },
+     "source_name": {
+      "type": "string",
+      "title": "Source Name",
+      "default": ""
+     },
+     "source_url": {
+      "type": "string",
+      "title": "Source Url",
+      "default": ""
+     },
+     "published_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published At"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 200000,
+      "title": "Text",
+      "default": ""
+     },
+     "ticker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ticker"
+     },
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "doc_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doc Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "source_name",
+     "source_url",
+     "published_at",
+     "text",
+     "ticker",
+     "item_id",
+     "doc_id",
+     "created_at"
+    ],
+    "title": "FeedItem"
+   },
+   "FeedItemIn": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "news",
+       "filing",
+       "social",
+       "document"
+      ],
+      "title": "Type",
+      "default": "news"
+     },
+     "source_name": {
+      "type": "string",
+      "title": "Source Name",
+      "default": ""
+     },
+     "source_url": {
+      "type": "string",
+      "title": "Source Url",
+      "default": ""
+     },
+     "published_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published At"
+     },
+     "text": {
+      "type": "string",
+      "maxLength": 200000,
+      "title": "Text",
+      "default": ""
+     },
+     "ticker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ticker"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "source_name",
+     "source_url",
+     "published_at",
+     "text",
+     "ticker"
+    ],
+    "title": "FeedItemIn"
+   },
+   "Forecast": {
+    "properties": {
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "ticker": {
+      "type": "string",
+      "title": "Ticker"
+     },
+     "horizon_days": {
+      "type": "integer",
+      "title": "Horizon Days",
+      "default": 20
+     },
+     "prior_p": {
+      "type": "number",
+      "title": "Prior P"
+     },
+     "posterior_p": {
+      "type": "number",
+      "title": "Posterior P"
+     },
+     "interval_low": {
+      "type": "number",
+      "title": "Interval Low"
+     },
+     "interval_high": {
+      "type": "number",
+      "title": "Interval High"
+     },
+     "confidence": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "title": "Confidence"
+     },
+     "shifts": {
+      "items": {
+       "$ref": "#/components/schemas/Shift"
+      },
+      "type": "array",
+      "title": "Shifts"
+     },
+     "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "title": "As Of"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline",
+      "default": ""
+     },
+     "headline_hi": {
+      "type": "string",
+      "title": "Headline Hi",
+      "default": ""
+     },
+     "thesis": {
+      "type": "string",
+      "title": "Thesis",
+      "default": ""
+     },
+     "thesis_citations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Thesis Citations"
+     },
+     "why_work": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Why Work"
+     },
+     "why_fail": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Why Fail"
+     },
+     "change_mind": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Change Mind"
+     },
+     "verified_claims": {
+      "type": "integer",
+      "title": "Verified Claims",
+      "default": 0
+     },
+     "drafted_claims": {
+      "type": "integer",
+      "title": "Drafted Claims",
+      "default": 0
+     },
+     "dropped_claims": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Dropped Claims"
+     },
+     "explain_en": {
+      "type": "string",
+      "title": "Explain En",
+      "default": ""
+     },
+     "explain_hi": {
+      "type": "string",
+      "title": "Explain Hi",
+      "default": ""
+     },
+     "llm_available": {
+      "type": "boolean",
+      "title": "Llm Available",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "ticker",
+     "horizon_days",
+     "prior_p",
+     "posterior_p",
+     "interval_low",
+     "interval_high",
+     "confidence",
+     "shifts",
+     "as_of",
+     "headline",
+     "headline_hi",
+     "thesis",
+     "thesis_citations",
+     "why_work",
+     "why_fail",
+     "change_mind",
+     "verified_claims",
+     "drafted_claims",
+     "dropped_claims",
+     "explain_en",
+     "explain_hi",
+     "llm_available"
+    ],
+    "title": "Forecast"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "HiddenSpan": {
+    "properties": {
+     "start": {
+      "type": "integer",
+      "title": "Start"
+     },
+     "end": {
+      "type": "integer",
+      "title": "End"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start",
+     "end",
+     "reason"
+    ],
+    "title": "HiddenSpan"
+   },
+   "IntegrityFlag": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "title": "Item Id"
+     },
+     "doc_id": {
+      "type": "string",
+      "title": "Doc Id"
+     },
+     "reason_code": {
+      "type": "string",
+      "title": "Reason Code"
+     },
+     "detected_by": {
+      "type": "string",
+      "enum": [
+       "scanner",
+       "classifier",
+       "rumour",
+       "corroboration"
+      ],
+      "title": "Detected By"
+     },
+     "span": {
+      "anyOf": [
+       {
+        "prefixItems": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "integer"
+         }
+        ],
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Span"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "quarantined",
+       "sanitised"
+      ],
+      "title": "Status"
+     },
+     "log_line": {
+      "type": "string",
+      "title": "Log Line"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source",
+      "default": ""
+     },
+     "title": {
+      "type": "string",
+      "title": "Title",
+      "default": ""
+     },
+     "snippet": {
+      "type": "string",
+      "title": "Snippet",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "item_id",
+     "doc_id",
+     "reason_code",
+     "detected_by",
+     "span",
+     "status",
+     "log_line",
+     "source",
+     "title",
+     "snippet"
+    ],
+    "title": "IntegrityFlag"
+   },
+   "IntegrityReport": {
+    "properties": {
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "ingested": {
+      "type": "integer",
+      "title": "Ingested"
+     },
+     "accepted": {
+      "type": "integer",
+      "title": "Accepted"
+     },
+     "quarantined": {
+      "type": "integer",
+      "title": "Quarantined"
+     },
+     "injections_blocked": {
+      "type": "integer",
+      "title": "Injections Blocked"
+     },
+     "flags": {
+      "items": {
+       "$ref": "#/components/schemas/IntegrityFlag"
+      },
+      "type": "array",
+      "title": "Flags"
+     },
+     "sanitised_docs": {
+      "items": {
+       "$ref": "#/components/schemas/SanitisedDoc"
+      },
+      "type": "array",
+      "title": "Sanitised Docs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "ingested",
+     "accepted",
+     "quarantined",
+     "injections_blocked",
+     "flags",
+     "sanitised_docs"
+    ],
+    "title": "IntegrityReport"
+   },
+   "JudgeVerdict": {
+    "properties": {
+     "thesis": {
+      "type": "string",
+      "title": "Thesis"
+     },
+     "accepted": {
+      "items": {
+       "$ref": "#/components/schemas/Verdict"
+      },
+      "type": "array",
+      "title": "Accepted"
+     },
+     "rejected": {
+      "items": {
+       "$ref": "#/components/schemas/Verdict"
+      },
+      "type": "array",
+      "title": "Rejected"
+     },
+     "proposed_shifts": {
+      "items": {
+       "$ref": "#/components/schemas/Shift"
+      },
+      "type": "array",
+      "title": "Proposed Shifts"
+     },
+     "disagreement": {
+      "type": "number",
+      "title": "Disagreement",
+      "default": 0.0
+     },
+     "final_p": {
+      "type": "number",
+      "title": "Final P"
+     }
+    },
+    "type": "object",
+    "required": [
+     "thesis",
+     "accepted",
+     "rejected",
+     "proposed_shifts",
+     "disagreement",
+     "final_p"
+    ],
+    "title": "JudgeVerdict"
+   },
+   "PastForecast": {
+    "properties": {
+     "ticker": {
+      "type": "string",
+      "title": "Ticker"
+     },
+     "date": {
+      "type": "string",
+      "title": "Date"
+     },
+     "predicted_p": {
+      "type": "number",
+      "title": "Predicted P"
+     },
+     "outcome": {
+      "type": "integer",
+      "title": "Outcome"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ticker",
+     "date",
+     "predicted_p",
+     "outcome"
+    ],
+    "title": "PastForecast"
+   },
+   "Portfolio": {
+    "properties": {
+     "positions": {
+      "items": {
+       "$ref": "#/components/schemas/Position"
+      },
+      "type": "array",
+      "title": "Positions"
+     },
+     "cash_weight": {
+      "type": "number",
+      "title": "Cash Weight"
+     },
+     "limits": {
+      "items": {
+       "$ref": "#/components/schemas/RiskLimit"
+      },
+      "type": "array",
+      "title": "Limits"
+     },
+     "stress": {
+      "items": {
+       "$ref": "#/components/schemas/StressScenario"
+      },
+      "type": "array",
+      "title": "Stress"
+     },
+     "capital": {
+      "type": "number",
+      "title": "Capital"
+     },
+     "sizing_notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sizing Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "positions",
+     "cash_weight",
+     "limits",
+     "stress",
+     "capital",
+     "sizing_notes"
+    ],
+    "title": "Portfolio"
+   },
+   "Position": {
+    "properties": {
+     "ticker": {
+      "type": "string",
+      "title": "Ticker"
+     },
+     "sector": {
+      "type": "string",
+      "title": "Sector"
+     },
+     "qty": {
+      "type": "integer",
+      "title": "Qty"
+     },
+     "weight": {
+      "type": "number",
+      "title": "Weight"
+     },
+     "entry_price": {
+      "type": "number",
+      "title": "Entry Price"
+     },
+     "last_price": {
+      "type": "number",
+      "title": "Last Price"
+     },
+     "pnl_pct": {
+      "type": "number",
+      "title": "Pnl Pct"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ticker",
+     "sector",
+     "qty",
+     "weight",
+     "entry_price",
+     "last_price",
+     "pnl_pct"
+    ],
+    "title": "Position"
+   },
+   "PresetOut": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "description": {
+      "type": "string",
+      "title": "Description"
+     },
+     "ticker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ticker"
+     },
+     "item": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/FeedItemIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "file_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "File Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "label",
+     "description"
+    ],
+    "title": "PresetOut"
+   },
+   "RerunIn": {
+    "properties": {
+     "ticker": {
+      "type": "string",
+      "title": "Ticker",
+      "default": "HDFCBANK"
+     },
+     "item_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Id"
+     }
+    },
+    "type": "object",
+    "title": "RerunIn"
+   },
+   "RiskLimit": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "current": {
+      "type": "number",
+      "title": "Current"
+     },
+     "limit": {
+      "type": "number",
+      "title": "Limit"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "state": {
+      "type": "string",
+      "enum": [
+       "pass",
+       "warn",
+       "fail"
+      ],
+      "title": "State"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "current",
+     "limit",
+     "unit",
+     "state"
+    ],
+    "title": "RiskLimit"
+   },
+   "RunDiff": {
+    "properties": {
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "ticker": {
+      "type": "string",
+      "title": "Ticker"
+     },
+     "prior_p": {
+      "type": "number",
+      "title": "Prior P"
+     },
+     "posterior_p": {
+      "type": "number",
+      "title": "Posterior P"
+     },
+     "delta_pts": {
+      "type": "number",
+      "title": "Delta Pts"
+     },
+     "gate_decision": {
+      "type": "string",
+      "enum": [
+       "accepted",
+       "quarantined",
+       "sanitised",
+       "pending"
+      ],
+      "title": "Gate Decision"
+     },
+     "gate_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Gate Reasons"
+     },
+     "reasons": {
+      "items": {
+       "$ref": "#/components/schemas/RunReason"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "failed_checks": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Failed Checks"
+     },
+     "portfolio_effect": {
+      "type": "string",
+      "title": "Portfolio Effect",
+      "default": ""
+     },
+     "log_lines": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Log Lines"
+     },
+     "step_timings": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Step Timings"
+     },
+     "item_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Id"
+     },
+     "doc_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Doc Id"
+     },
+     "pending_verification": {
+      "type": "boolean",
+      "title": "Pending Verification",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "ticker",
+     "prior_p",
+     "posterior_p",
+     "delta_pts",
+     "gate_decision",
+     "gate_reasons",
+     "reasons",
+     "failed_checks",
+     "portfolio_effect",
+     "log_lines",
+     "step_timings",
+     "item_id",
+     "doc_id",
+     "pending_verification"
+    ],
+    "title": "RunDiff"
+   },
+   "RunMeta": {
+    "properties": {
+     "run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Id"
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "data_as_of": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data As Of"
+     },
+     "is_fallback": {
+      "type": "boolean",
+      "title": "Is Fallback"
+     },
+     "cached_mode": {
+      "type": "boolean",
+      "title": "Cached Mode"
+     },
+     "llm_calls": {
+      "type": "integer",
+      "title": "Llm Calls"
+     },
+     "cache_hits": {
+      "type": "integer",
+      "title": "Cache Hits"
+     },
+     "est_cost": {
+      "type": "number",
+      "title": "Est Cost"
+     },
+     "llm_available": {
+      "type": "boolean",
+      "title": "Llm Available",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "started_at",
+     "data_as_of",
+     "is_fallback",
+     "cached_mode",
+     "llm_calls",
+     "cache_hits",
+     "est_cost",
+     "llm_available"
+    ],
+    "title": "RunMeta"
+   },
+   "RunReason": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "claim_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Claim Ids"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "claim_ids"
+    ],
+    "title": "RunReason"
+   },
+   "RunSummary": {
+    "properties": {
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "ticker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ticker"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "gate_decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gate Decision"
+     },
+     "delta_pts": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delta Pts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "started_at",
+     "ticker",
+     "kind",
+     "gate_decision",
+     "delta_pts"
+    ],
+    "title": "RunSummary"
+   },
+   "SanitisedDoc": {
+    "properties": {
+     "doc_id": {
+      "type": "string",
+      "title": "Doc Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "hidden_spans": {
+      "items": {
+       "$ref": "#/components/schemas/HiddenSpan"
+      },
+      "type": "array",
+      "title": "Hidden Spans"
+     }
+    },
+    "type": "object",
+    "required": [
+     "doc_id",
+     "title",
+     "text",
+     "hidden_spans"
+    ],
+    "title": "SanitisedDoc"
+   },
+   "Shift": {
+    "properties": {
+     "claim_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Claim Ids"
+     },
+     "raw_delta": {
+      "type": "number",
+      "title": "Raw Delta"
+     },
+     "clamped_delta": {
+      "type": "number",
+      "title": "Clamped Delta"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "claim_ids",
+     "raw_delta",
+     "clamped_delta",
+     "reason"
+    ],
+    "title": "Shift"
+   },
+   "SourceDocument": {
+    "properties": {
+     "doc_id": {
+      "type": "string",
+      "title": "Doc Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "publisher": {
+      "type": "string",
+      "title": "Publisher"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "published_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published At"
+     },
+     "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Fetched At"
+     },
+     "tier": {
+      "type": "integer",
+      "enum": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "title": "Tier"
+     },
+     "content_hash": {
+      "type": "string",
+      "title": "Content Hash"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "chunks": {
+      "items": {
+       "$ref": "#/components/schemas/Chunk"
+      },
+      "type": "array",
+      "title": "Chunks"
+     },
+     "is_fallback": {
+      "type": "boolean",
+      "title": "Is Fallback",
+      "default": false
+     },
+     "ticker": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ticker"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "news",
+       "filing",
+       "social",
+       "document",
+       "macro"
+      ],
+      "title": "Kind",
+      "default": "news"
+     },
+     "gate_decision": {
+      "type": "string",
+      "enum": [
+       "accepted",
+       "quarantined",
+       "sanitised",
+       "pending"
+      ],
+      "title": "Gate Decision",
+      "default": "accepted"
+     },
+     "eligible": {
+      "type": "boolean",
+      "title": "Eligible",
+      "default": false
+     },
+     "gate_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Gate Reasons"
+     },
+     "hidden_spans": {
+      "items": {
+       "$ref": "#/components/schemas/HiddenSpan"
+      },
+      "type": "array",
+      "title": "Hidden Spans"
+     },
+     "origin": {
+      "type": "string",
+      "enum": [
+       "live",
+       "user"
+      ],
+      "title": "Origin",
+      "default": "live"
+     }
+    },
+    "type": "object",
+    "required": [
+     "doc_id",
+     "title",
+     "publisher",
+     "url",
+     "published_at",
+     "fetched_at",
+     "tier",
+     "content_hash",
+     "text",
+     "chunks",
+     "is_fallback",
+     "ticker",
+     "kind",
+     "gate_decision",
+     "eligible",
+     "gate_reasons",
+     "hidden_spans",
+     "origin"
+    ],
+    "title": "SourceDocument"
+   },
+   "StressScenario": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "impact_pct": {
+      "type": "number",
+      "title": "Impact Pct"
+     },
+     "assumption": {
+      "type": "string",
+      "title": "Assumption"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "impact_pct",
+     "assumption"
+    ],
+    "title": "StressScenario"
+   },
+   "TradeCheck": {
+    "properties": {
+     "allowed": {
+      "type": "boolean",
+      "title": "Allowed"
+     },
+     "limits": {
+      "items": {
+       "$ref": "#/components/schemas/RiskLimit"
+      },
+      "type": "array",
+      "title": "Limits"
+     },
+     "reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "new_weight": {
+      "type": "number",
+      "title": "New Weight"
+     }
+    },
+    "type": "object",
+    "required": [
+     "allowed",
+     "limits",
+     "reasons",
+     "new_weight"
+    ],
+    "title": "TradeCheck"
+   },
+   "TradeTicket": {
+    "properties": {
+     "ticker": {
+      "type": "string",
+      "title": "Ticker"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "add",
+       "reduce"
+      ],
+      "title": "Action"
+     },
+     "weight_pct": {
+      "type": "number",
+      "maximum": 100.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Weight Pct"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ticker",
+     "action",
+     "weight_pct"
+    ],
+    "title": "TradeTicket"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "Verdict": {
+    "properties": {
+     "arg_id": {
+      "type": "string",
+      "title": "Arg Id"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "arg_id",
+     "reason"
+    ],
+    "title": "Verdict"
+   }
+  }
+ }
+}

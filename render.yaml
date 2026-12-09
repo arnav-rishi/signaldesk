@@ -1,0 +1,14 @@
+# Render blueprint for the API. The database is SQLite on an ephemeral disk and is re-seeded from LIVE sources on boot.
+services:
+  - type: web
+    name: signaldesk-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - { key: CORS_ORIGINS, sync: false }      # e.g. https://your-app.vercel.app
+      - { key: LLM_PROVIDER, value: anthropic }
+      - { key: LLM_MODEL, value: claude-haiku-5-5 }
+      - { key: LLM_API_KEY, sync: false }       # set in the Render dashboard, never in git

@@ -1,0 +1,11 @@
+name: Keep backend warm
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the deployed backend (set repo variable BACKEND_URL)
+        if: ${{ vars.BACKEND_URL != '' }}
+        run: curl -fsS --max-time 60 "${{ vars.BACKEND_URL }}/health"

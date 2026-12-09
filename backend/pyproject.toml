@@ -1,0 +1,34 @@
+[project]
+name = "signaldesk"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+filterwarnings = ["ignore::DeprecationWarning"]
+markers = ["live: hits live network sources"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008", "E501"]  # formatter owns layout; remaining long lines are prose/regex literals
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "E702"]
+"app/agents/prompts.py" = ["E501"]
+"app/integrity/*.py" = ["E501"]          # long regex literals are clearer unbroken
+"app/explain/*.py" = ["E501"]            # prose strings
+"app/presets.py" = ["E501"]
+"app/pipeline/runner.py" = ["E501"]
+"app/ingest/tiers.py" = ["E501"]
+"app/ingest/uploads.py" = ["E501"]

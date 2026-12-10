@@ -46,6 +46,7 @@ test('skip link and landmarks exist', async ({ page }) => {
   await expect(page.getByRole('main')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible()
   await expect(page.getByRole('contentinfo')).toContainText('Not investment advice')
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: /gnani\.ai/i })).toHaveAttribute('href', 'https://www.gnani.ai')
 })
 
 test('mobile 390px: no horizontal scroll on every page', async ({ page }) => {
@@ -72,6 +73,6 @@ test('Listen plays the real Gnani.ai voice and credits it (falls back to the bro
   await page.goto('/')
   await page.getByRole('button', { name: /explain simply/i }).click()
   await page.getByRole('button', { name: /^listen$/i }).click()
-  await expect(page.getByText(/voice by gnani\.ai/i)).toBeVisible({ timeout: 40_000 })
+  await expect(page.getByRole('link', { name: /powered by gnani\.ai/i })).toBeVisible({ timeout: 40_000 })
   await expect(page.getByRole('button', { name: /^stop$/i })).toBeVisible()
 })

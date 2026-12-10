@@ -114,6 +114,11 @@ export function Shell() {
 
       <footer className="border-t border-line px-4 pb-24 pt-6 text-center text-xs text-muted md:px-8 md:pb-8">
         <p>{lang === 'hi' ? disclaimer.hi : disclaimer.en}</p>
+        <p className="mt-2">
+          {t.poweredBy}
+          <a href="https://www.gnani.ai" target="_blank" rel="noopener noreferrer" className="font-medium text-info underline">Gnani.ai<span className="visually-hidden"> (opens in a new tab)</span></a>
+          {' · '}{t.liveData}
+        </p>
       </footer>
     </div>
   )

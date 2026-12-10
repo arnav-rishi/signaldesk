@@ -8,6 +8,8 @@ quarantined, hidden prompt injections are neutralised, and no language model can
 
 > Education and research only. Not investment advice. Paper trades only. Markets carry risk and you can lose money.
 
+**Voice powered by [Gnani.ai](https://www.gnani.ai)** (Vachana text-to-speech) · **Live prices from [NSE India's official MCP](https://www.nseindia.in/nse-mcp)** · Built with Claude Code.
+
 Built for **PromptWaves 2026** (jsmyn.labs). Live Indian market data only; no mock data in production paths.
 
 ## Scorecard (what earns the points, where the proof is)
@@ -118,5 +120,5 @@ All code in this repository was written during the hackathon window; open-source
 `backend/app/{ingest,integrity,agents,evidence,forecast,risk,explain,api,store,llm,pipeline}` · `backend/tests` · `frontend/src/{api,components,pages,hooks,i18n,data}` · `frontend/e2e` · `fixtures/` (labelled snapshots of past live fetches, used only if a live source fails) · `docs/`.
 
 ## Demo assets
-- **Demo video:** [`docs/demo/signaldesk-demo.mp4`](docs/demo/signaldesk-demo.mp4) (2 min 9 s, with captions in [`signaldesk-demo.srt`](docs/demo/signaldesk-demo.srt)). It is a **live screen recording** of the running app (real clicks, real results, real timings) against live data and a real model, narrated with **Gnani.ai's Indian voice**, and it plays the real Hindi voice from the app's Listen button. Chapter labels, callouts, captions and transitions are added with ffmpeg; the whole pipeline is reproducible from [`video/`](video) (narration script, recorder, builder).
+- **Demo video:** [`docs/demo/signaldesk-demo.mp4`](docs/demo/signaldesk-demo.mp4) (about 2 min 20 s; a separate caption file is in [`signaldesk-demo.srt`](docs/demo/signaldesk-demo.srt), nothing is burned into the picture). It is a **live screen recording** of the running app (real clicks, real results, real timings) against live data and a real model, narrated with **Gnani.ai's Indian voice**, and it plays the real Hindi voice from the app's Listen button. Chapter labels, callouts and transitions are added with ffmpeg; the whole pipeline is reproducible from [`video/`](video) (narration script, recorder, builder).
 - **Screenshots:** `docs/screenshots/` (desktop and 390 px mobile, all 7 pages, plus the help bot, Hindi and light theme).

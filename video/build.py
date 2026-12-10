@@ -34,10 +34,10 @@ plan = []  # (name, file, length)
 
 
 def card(name: str, png: str, length: float):
+    """Title cards are perfectly STILL (no push-in: zoompan rounds to whole pixels and visibly shakes). Motion comes from the
+    transitions between segments instead."""
     out = seg / f"{name}.mp4"
-    n = int(length * FPS)
-    run(FF, "-y", "-loop", "1", "-i", f"cards/{png}.png", "-vf",
-        f"zoompan=z='1+0.00045*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1920x1080:fps={FPS},format=yuv420p,setsar=1",
+    run(FF, "-y", "-loop", "1", "-i", f"cards/{png}.png", "-vf", f"scale=1920:1080:flags=lanczos,format=yuv420p,setsar=1",
         "-t", f"{length:.3f}", "-r", FPS, "-c:v", "libx264", "-crf", "14", "-preset", "fast", f"seg/{name}.mp4")
     plan.append((name, out, dur(out)))
 
@@ -73,7 +73,7 @@ for i, (name, _, L) in enumerate(plan):
     t += L - (T if i < len(plan) - 1 else 0)
 TOTAL = t
 print(f"final length {TOTAL:.1f}s")
-TRANS = ["fadeblack", "circleopen", "smoothleft", "wipeleft", "smoothleft", "smoothup", "wipeup", "dissolve", "smoothleft", "fadeblack"]
+TRANS = ["fadeblack", "circleopen", "smoothleft", "wipeleft", "smoothleft", "smoothup", "wipeup", "dissolve", "smoothleft", "zoomin"]
 
 # ---- video chain with xfade
 inputs, chain, last, acc = [], [], "[0:v]", plan[0][2]
@@ -140,7 +140,7 @@ Style: Call,Segoe UI Semibold,38,&H00FFFFFF,&H000000FF,&HE0996B1F,&HE0996B1F,0,0
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """
-lines = [f"Dialogue: 0,{ts(a)},{ts(b)},{st},,0,0,0,,{{\\fad(220,220)}}{txt}" for st, a, b, txt in ev]
+lines = [f"Dialogue: 0,{ts(a)},{ts(b)},{st},,0,0,0,,{{\\fad(220,220)}}{txt}" for st, a, b, txt in ev if st != "Cap"]  # no burned-in subtitles
 (W / "captions.ass").write_text(HEAD + "\n".join(lines) + "\n", encoding="utf-8")
 
 # ---- SRT next to the video (accessibility, and for platforms that take a caption file)

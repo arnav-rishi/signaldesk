@@ -27,8 +27,11 @@ export function ExplainDrawer({ open, onClose, forecast }: { open: boolean; onCl
             {voiceLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : speaking ? <Square className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
             {voiceLoading ? t.desk.preparing : speaking ? t.desk.stop : t.desk.listen}
           </button>
-          {engine && <span className="text-xs text-muted" aria-live="polite">{engine === 'gnani' ? t.desk.voiceBy : t.desk.browserVoice}</span>}
+          {engine === 'browser' && <span className="text-xs text-muted" aria-live="polite">{t.desk.browserVoice}</span>}
         </div>
+        <p className="text-xs text-muted">
+          {t.desk.voiceIntro} · <a href="https://www.gnani.ai" target="_blank" rel="noopener noreferrer" className="font-medium text-info underline">{t.desk.voiceBy}<span className="visually-hidden"> (opens in a new tab)</span></a>
+        </p>
         {noVoice && <Note tone="caution">{t.desk.noVoice}</Note>}
         <div>
           <h3 className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted">{t.desk.glossary}</h3>

@@ -44,6 +44,15 @@ EXPLAIN = {
 }
 
 
+NO_CHANGE = {
+    "quarantined": "Unverified, no change. The item failed the evidence checks, so it was kept out and cannot move the forecast.",
+    "sanitised": "Hidden instruction removed. The clean text is kept as background only, so the forecast is unchanged.",
+    "pending": "Pending verification. No Tier 1 source and no two independent trusted sources yet, so the forecast is unchanged.",
+    "OFF_TOPIC": "Not about any covered company or market topic, so it was ignored and the forecast is unchanged.",
+    "": "No new verified evidence, so the forecast is unchanged.",
+}
+
+
 def new_run_id() -> str:
     return repo.new_id("R")
 
@@ -218,7 +227,14 @@ def rerun(ticker: str, item_id: str | None, doc_id: str | None, refresh: bool = 
                 )
                 if gate and gate.decision == "pending":
                     failed.append("PENDING: " + gate.pending_reason)
-                reasons = _reasons(f, led.claims)
+                unchanged = f.run_id != run_id  # the existing forecast was kept (the item could not enter the evidence)
+                reasons = [] if unchanged else _reasons(f, led.claims)
+                if unchanged:
+                    why = NO_CHANGE.get(
+                        "OFF_TOPIC" if gate and "OFF_TOPIC" in gate.codes else (gate.decision if gate else ""),
+                        NO_CHANGE[""],
+                    )
+                    reasons = [RunReason(text=why)]
                 if not reasons:
                     reasons = [
                         RunReason(

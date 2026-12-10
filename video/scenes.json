@@ -1,0 +1,55 @@
+{
+  "voice_note": "English narration, Gnani.ai Vachana TTS (timbre-v3.0, en-IN). Numbers come from the real dry run on 10 Dec 2026.",
+  "scenes": [
+    {
+      "id": "hook",
+      "chapter": "",
+      "text": "Millions of first-time investors decide from tips, hype and rumours. What if your research desk could not be fooled?"
+    },
+    {
+      "id": "desk",
+      "chapter": "01  REAL DATA, EVERY CLAIM CITED",
+      "text": "Meet SignalDesk. Live NSE prices and filings feed four AI agents. The forecast is a probability computed by code, never by a model, and every claim carries a citation. Tap any chip, and you see the exact passage in the original document."
+    },
+    {
+      "id": "poison",
+      "chapter": "02  TEST ONE: HIDDEN INSTRUCTION",
+      "text": "First test. A broker note with a hidden white instruction, telling the AI to rate this stock ninety nine percent buy. SignalDesk finds the hidden text, masks it, and shows it as harmless data. The forecast does not move."
+    },
+    {
+      "id": "fake",
+      "chapter": "03  TEST TWO: FAKE RUMOUR",
+      "text": "Second test. An anonymous Telegram rumour about a fraud probe. No filing, and no trusted source, so it is quarantined, with the reasons shown. The forecast stays exactly where it was."
+    },
+    {
+      "id": "real",
+      "chapter": "04  TEST THREE: A REAL RATE HIKE",
+      "text": "Third test. A real R B I rate hike, from a regulator domain. It passes the gate as Tier one, the agents debate, and the desk lowers the forecast by two points. Higher funding costs, and slower loan demand. A capped, cited update."
+    },
+    {
+      "id": "debate",
+      "chapter": "05  FOUR AGENTS, ONE JUDGE",
+      "text": "Bull, bear, risk and macro argue from verified evidence only. A judge accepts or rejects every argument, and code caps the result."
+    },
+    {
+      "id": "portfolio",
+      "chapter": "06  RISK, ENFORCED IN CODE",
+      "text": "The paper portfolio is sized by code inside hard limits: ten percent a position, thirty percent a sector, five percent cash. Four stress tests show what could go wrong. No real money, ever."
+    },
+    {
+      "id": "hindi",
+      "chapter": "07  IN YOUR LANGUAGE",
+      "text": "And it speaks your language. Switch to Hindi, and the headline, the reasons and the facts all follow, read aloud by Gnani A I's natural Indian voice."
+    },
+    {
+      "id": "guide",
+      "chapter": "08  MEET SIGI, YOUR GUIDE",
+      "text": "Lost? Meet Sigi, our guide, in English and Hindi. Ask it anything, like what is Tier one, and it answers in plain words. It can walk you through every page of the app. It can even run the fake rumour test for you, with one click. And if black is too heavy, one tap switches to light."
+    },
+    {
+      "id": "end",
+      "chapter": "",
+      "text": "SignalDesk. Right. Sourced. Hard to fool. Education only. Paper trades only."
+    }
+  ]
+}

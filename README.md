@@ -109,7 +109,7 @@ All code in this repository was written during the hackathon window; open-source
 - More in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 ## Testing (real numbers)
-- Backend: **209 pytest tests** (offline, no network, no key), about 82% line coverage; `ruff` and `mypy` clean. The uncovered lines are mostly the live-network fetchers and the CLI, which are exercised by the live runs and e2e below.
+- Backend: **210 pytest tests** (offline, no network, no key), about 82% line coverage; `ruff` and `mypy` clean. The uncovered lines are mostly the live-network fetchers and the CLI, which are exercised by the live runs and e2e below.
 - Frontend: **31 Vitest tests**; strict TypeScript, no `any`.
 - End to end (live local stack): **31 Playwright tests**: the three shocks, a pasted-no-URL rate hike and an off-topic document through the real UI; **axe zero violations on 7 pages x 2 languages in dark, and on 7 pages in light**; skip link; no horizontal scroll at 390 px.
 - CI: lint + tests for both halves, a build, and a check that generated types match the backend schema. See [`docs/TESTING.md`](docs/TESTING.md), [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md).
@@ -118,5 +118,5 @@ All code in this repository was written during the hackathon window; open-source
 `backend/app/{ingest,integrity,agents,evidence,forecast,risk,explain,api,store,llm,pipeline}` · `backend/tests` · `frontend/src/{api,components,pages,hooks,i18n,data}` · `frontend/e2e` · `fixtures/` (labelled snapshots of past live fetches, used only if a live source fails) · `docs/`.
 
 ## Demo assets
-`docs/screenshots/` (desktop + 390 px mobile, all 7 pages) and `docs/demo/signaldesk-demo.webm` (about 2 minutes, recorded with Playwright against the live local stack by `frontend/e2e/demo-video.mjs`,
-following the plan's script: poisoned document, fake shock, real shock, portfolio, Hindi + Listen). 
+- **Demo video:** [`docs/demo/signaldesk-demo.mp4`](docs/demo/signaldesk-demo.mp4) (2 min 9 s, with captions in [`signaldesk-demo.srt`](docs/demo/signaldesk-demo.srt)). It is a **live screen recording** of the running app (real clicks, real results, real timings) against live data and a real model, narrated with **Gnani.ai's Indian voice**, and it plays the real Hindi voice from the app's Listen button. Chapter labels, callouts, captions and transitions are added with ffmpeg; the whole pipeline is reproducible from [`video/`](video) (narration script, recorder, builder).
+- **Screenshots:** `docs/screenshots/` (desktop and 390 px mobile, all 7 pages, plus the help bot, Hindi and light theme).

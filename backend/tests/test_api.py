@@ -316,3 +316,13 @@ def test_speech_endpoint_degrades_to_503_so_the_ui_can_use_the_browser_voice(cli
     monkeypatch.setattr(tts, "synthesize", fail)
     r = client.get("/companies/HDFCBANK/speech?lang=en")
     assert r.status_code == 503 and "credits" not in r.text
+
+
+def test_reasons_for_an_unchanged_forecast_explain_why_not_recycle_old_ones(client) -> None:  # type: ignore[no-untyped-def]
+    client.post("/analysis/rerun", json={"ticker": "HDFCBANK"})
+    item = add(client, "fake")
+    p = events(client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": item["item_id"]}))[-1]["payload"]
+    assert [r["text"] for r in p["reasons"]] == [
+        "Unverified, no change. The item failed the evidence checks, so it was kept out and cannot move the forecast."
+    ]
+    assert p["reasons"][0]["claim_ids"] == []

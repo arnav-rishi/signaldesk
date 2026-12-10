@@ -1,0 +1,191 @@
+1
+00:00:00,400 --> 00:00:04,648
+Millions of first-time investors decide from tips, hype and rumours.
+
+2
+00:00:04,598 --> 00:00:07,549
+What if your research desk could not be fooled?
+
+3
+00:00:07,850 --> 00:00:08,974
+Meet SignalDesk.
+
+4
+00:00:08,924 --> 00:00:12,197
+Live NSE prices and filings feed four AI agents.
+
+5
+00:00:12,147 --> 00:00:15,958
+The forecast is a probability computed by code, never by
+
+6
+00:00:15,908 --> 00:00:18,913
+a model, and every claim carries a citation.
+
+7
+00:00:18,863 --> 00:00:22,002
+Tap any chip, and you see the exact passage in
+
+8
+00:00:21,952 --> 00:00:23,480
+the original document.
+
+9
+00:00:23,949 --> 00:00:24,731
+First test.
+
+10
+00:00:24,681 --> 00:00:28,589
+A broker note with a hidden white instruction, telling the
+
+11
+00:00:28,539 --> 00:00:31,648
+AI to rate this stock ninety nine percent buy.
+
+12
+00:00:31,598 --> 00:00:35,373
+SignalDesk finds the hidden text, masks it, and shows it
+
+13
+00:00:35,323 --> 00:00:36,504
+as harmless data.
+
+14
+00:00:36,454 --> 00:00:38,299
+The forecast does not move.
+
+15
+00:00:38,950 --> 00:00:39,846
+Second test.
+
+16
+00:00:39,796 --> 00:00:43,300
+An anonymous Telegram rumour about a fraud probe.
+
+17
+00:00:43,250 --> 00:00:47,178
+No filing, and no trusted source, so it is quarantined,
+
+18
+00:00:47,128 --> 00:00:48,799
+with the reasons shown.
+
+19
+00:00:48,749 --> 00:00:51,619
+The forecast stays exactly where it was.
+
+20
+00:00:52,283 --> 00:00:53,157
+Third test.
+
+21
+00:00:53,107 --> 00:00:56,753
+A real RBI rate hike, from a regulator domain.
+
+22
+00:00:56,703 --> 00:01:00,498
+It passes the gate as Tier 1, the agents debate,
+
+23
+00:01:00,448 --> 00:01:04,019
+and the desk lowers the forecast by two points.
+
+24
+00:01:03,969 --> 00:01:07,390
+Higher funding costs, and slower loan demand.
+
+25
+00:01:07,340 --> 00:01:09,113
+A capped, cited update.
+
+26
+00:01:09,783 --> 00:01:14,249
+Bull, bear, risk and macro argue from verified evidence only.
+
+27
+00:01:14,199 --> 00:01:19,173
+A judge accepts or rejects every argument, and code caps the result.
+
+28
+00:01:19,616 --> 00:01:23,562
+The paper portfolio is sized by code inside hard limits:
+
+29
+00:01:23,512 --> 00:01:28,223
+ten percent a position, thirty percent a sector, five percent cash.
+
+30
+00:01:28,173 --> 00:01:31,215
+Four stress tests show what could go wrong.
+
+31
+00:01:31,165 --> 00:01:32,606
+No real money, ever.
+
+32
+00:01:33,083 --> 00:01:35,062
+And it speaks your language.
+
+33
+00:01:35,012 --> 00:01:38,784
+Switch to Hindi, and the headline, the reasons and the
+
+34
+00:01:38,734 --> 00:01:43,263
+facts all follow, read aloud by Gnani.ai's natural Indian voice.
+
+35
+00:01:53,349 --> 00:01:53,736
+Lost?
+
+36
+00:01:53,686 --> 00:01:56,637
+Meet Sigi, our guide, in English and Hindi.
+
+37
+00:01:56,587 --> 00:01:59,740
+Ask it anything, like what is Tier 1, and it
+
+38
+00:01:59,690 --> 00:02:01,292
+answers in plain words.
+
+39
+00:02:01,242 --> 00:02:04,395
+It can walk you through every page of the app.
+
+40
+00:02:04,345 --> 00:02:07,431
+It can even run the fake rumour test for you,
+
+41
+00:02:07,381 --> 00:02:08,443
+with one click.
+
+42
+00:02:08,393 --> 00:02:12,019
+And if black is too heavy, one tap switches to light.
+
+43
+00:02:13,965 --> 00:02:15,003
+SignalDesk.
+
+44
+00:02:14,953 --> 00:02:15,542
+Right.
+
+45
+00:02:15,492 --> 00:02:16,261
+Sourced.
+
+46
+00:02:16,211 --> 00:02:17,430
+Hard to fool.
+
+47
+00:02:17,380 --> 00:02:18,777
+Education only.
+
+48
+00:02:18,727 --> 00:02:20,395
+Paper trades only.

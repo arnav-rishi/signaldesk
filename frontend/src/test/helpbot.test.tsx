@@ -78,3 +78,23 @@ describe('HelpBot', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 })
+
+describe('HelpBot size and questions', () => {
+  it('can be maximised and the question list can be hidden, and both choices are remembered', async () => {
+    const user = userEvent.setup()
+    setup()
+    await user.click(screen.getByRole('button', { name: /open help from sigi/i }))
+    const big = screen.getByRole('button', { name: 'Make the guide bigger' })
+    expect(big).toHaveAttribute('aria-pressed', 'false')
+    await user.click(big)
+    expect(screen.getByRole('button', { name: 'Make the guide smaller' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('dialog')).toHaveClass('w-[min(96vw,46rem)]')
+    const toggle = screen.getByRole('button', { name: 'Hide questions' })
+    expect(screen.getByRole('button', { name: 'What is SignalDesk?' })).toBeVisible()
+    await user.click(toggle)
+    expect(screen.getByRole('button', { name: 'Show questions' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('button', { name: 'What is SignalDesk?' })).toBeNull() // hidden, so it no longer covers the page
+    expect(localStorage.getItem('sd-help-big')).toBe('1')
+    expect(localStorage.getItem('sd-help-q')).toBe('0')
+  })
+})

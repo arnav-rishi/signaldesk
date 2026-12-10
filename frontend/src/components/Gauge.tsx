@@ -22,11 +22,11 @@ export function ProbabilityGauge({ p, low, high }: { p: number; low: number; hig
   return (
     <figure className="glow mx-auto w-full max-w-xs">
       <svg viewBox="0 0 220 125" role="img" aria-label={`${pct(p)} ${t.desk.interval}: ${pct(low)} - ${pct(high)}`} className="w-full">
-        <path d={arc(0, 1)} stroke="#1f1f1f" strokeWidth="14" fill="none" strokeLinecap="round" />
-        <path d={arc(low, high)} stroke="#60A5FA" strokeOpacity="0.55" strokeWidth="14" fill="none" strokeLinecap="butt" />
-        <line x1={mx} y1={my} x2={mx2} y2={my2} stroke="#9A9A9A" strokeWidth="1.5" />
-        <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#F5F5F5" strokeWidth="3" strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r="5" fill="#F5F5F5" />
+        <path d={arc(0, 1)} style={{ stroke: "var(--track)" }} strokeWidth="14" fill="none" strokeLinecap="round" />
+        <path d={arc(low, high)} style={{ stroke: "rgb(var(--info) / 0.55)" }} strokeWidth="14" fill="none" strokeLinecap="butt" />
+        <line x1={mx} y1={my} x2={mx2} y2={my2} style={{ stroke: "rgb(var(--muted))" }} strokeWidth="1.5" />
+        <line x1={cx} y1={cy} x2={nx} y2={ny} style={{ stroke: "rgb(var(--ink))" }} strokeWidth="3" strokeLinecap="round" />
+        <circle cx={cx} cy={cy} r="5" style={{ fill: "rgb(var(--ink))" }} />
       </svg>
       <figcaption className="-mt-6 text-center">
         <span className="font-heading text-5xl font-semibold tracking-tight mono">{pct(p)}</span>

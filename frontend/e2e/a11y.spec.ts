@@ -16,6 +16,29 @@ for (const path of PAGES) {
   }
 }
 
+for (const path of PAGES) {
+  test(`axe: zero violations on ${path} (LIGHT theme)`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('sd-theme', 'light'))
+    await page.goto(path)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(800)
+    const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(res.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+  })
+}
+
+test('the theme button switches the whole page and the choice survives a reload', async ({ page }) => {
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sd-theme', 'dark'); sessionStorage.setItem('seeded', '1') } })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.getByRole('button', { name: /switch to light theme/i }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await expect(page.getByRole('button', { name: /switch to dark theme/i })).toBeVisible()
+})
+
 test('skip link and landmarks exist', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')

@@ -6,6 +6,7 @@ export const en = {
   english: 'English',
   hindi: 'हिन्दी',
   language: 'Language',
+  theme: { toLight: 'Switch to light theme', toDark: 'Switch to dark theme', light: 'Light', dark: 'Dark' },
   mode: 'Mode',
   snapshot: 'Snapshot data',
   snapshotHelp: 'Some data on this screen is a labelled snapshot from the last successful live fetch, not live.',

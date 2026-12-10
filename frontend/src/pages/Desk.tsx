@@ -6,6 +6,7 @@ import { ExplainDrawer } from '../components/ExplainDrawer'
 import { IntervalBand, ProbabilityGauge } from '../components/Gauge'
 import { Card, ErrorState, Loading, Note, SectionLabel, StatusPill, Term, TextTable, TierBadge, VerificationBadge, pct } from '../components/ui'
 import { takePending } from '../help/pending'
+import { tooltipStyle, useChartColors } from '../theme'
 import { useApp } from '../hooks/app'
 import { useAsync } from '../hooks/useAsync'
 import { useT } from '../i18n'
@@ -14,6 +15,7 @@ import type { Forecast, PriceSeries } from '../models'
 function PriceChart({ ticker, state }: { ticker: string; state: { data: PriceSeries | null; loading: boolean; error: string | null } }) {
   const t = useT()
   const { data, loading, error } = state
+  const c = useChartColors()
   const { view } = useEvidence()
   const rows = useMemo(() => (data ? data.dates.map((d, i) => ({ d, stock: data.stock[i] ?? 0, nifty: data.nifty[i] ?? 0 })) : []), [data])
   const markers = useMemo(() => {
@@ -27,14 +29,14 @@ function PriceChart({ ticker, state }: { ticker: string; state: { data: PriceSer
       <div className="h-64 w-full" role="img" aria-label={`${ticker} vs NIFTY 50, ${t.desk.chartRebased}`}>
         <ResponsiveContainer>
           <LineChart data={rows} margin={{ left: 0, right: 8, top: 8, bottom: 0 }}>
-            <CartesianGrid stroke="rgba(255,255,255,0.06)" vertical={false} />
-            <XAxis dataKey="d" tick={{ fill: '#9A9A9A', fontSize: 11 }} tickFormatter={(v: string) => v.slice(5)} minTickGap={24} />
-            <YAxis domain={['auto', 'auto']} tick={{ fill: '#9A9A9A', fontSize: 11 }} width={40} />
-            <Tooltip contentStyle={{ background: '#141414', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12 }} />
+            <CartesianGrid stroke={c.grid} vertical={false} />
+            <XAxis dataKey="d" tick={{ fill: c.tick, fontSize: 11 }} tickFormatter={(v: string) => v.slice(5)} minTickGap={24} />
+            <YAxis domain={['auto', 'auto']} tick={{ fill: c.tick, fontSize: 11 }} width={40} />
+            <Tooltip contentStyle={tooltipStyle(c)} />
             <Legend />
-            {markers.map((m) => <ReferenceLine key={m} x={m} stroke="#FBBF24" strokeDasharray="3 3" />)}
-            <Line type="monotone" dataKey="stock" name={ticker} stroke="#34D399" dot={false} strokeWidth={2} isAnimationActive={false} />
-            <Line type="monotone" dataKey="nifty" name="NIFTY 50" stroke="#60A5FA" dot={false} strokeWidth={2} strokeDasharray="4 3" isAnimationActive={false} />
+            {markers.map((m) => <ReferenceLine key={m} x={m} stroke={c.caution} strokeDasharray="3 3" />)}
+            <Line type="monotone" dataKey="stock" name={ticker} stroke={c.up} dot={false} strokeWidth={2} isAnimationActive={false} />
+            <Line type="monotone" dataKey="nifty" name="NIFTY 50" stroke={c.info} dot={false} strokeWidth={2} strokeDasharray="4 3" isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

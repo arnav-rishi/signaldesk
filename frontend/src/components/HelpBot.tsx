@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, HelpCircle, Send, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, HelpCircle, Maximize2, Minimize2, Send, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ENTRIES, PAGE_HELP, TOUR, match, type Action, type Entry } from '../help/knowledge'
@@ -12,12 +12,14 @@ const L = {
         tour: 'Show me around', here: 'What is this page?', more: 'More questions', less: 'Fewer questions', ask: 'Ask Sigi', placeholder: 'Ask e.g. "what is tier 1?"',
         send: 'Send', next: 'Next', back: 'Back', end: 'End tour', done: 'That is the tour! Ask me anything, or press a shock preset on the Judge page.',
         nomatch: "I'm not sure about that one. I can explain the forecast, sources, the fake-news defences, the portfolio limits or the languages. Try one of the buttons below.",
-        bubble: 'New here? I can show you around!', dismiss: 'Dismiss', step: 'Step', of: 'of', ok: 'On it!' },
+        bubble: 'New here? I can show you around!', dismiss: 'Dismiss', step: 'Step', of: 'of', ok: 'On it!',
+        bigger: 'Make the guide bigger', smaller: 'Make the guide smaller', hideQ: 'Hide questions', showQ: 'Show questions' },
   hi: { title: 'सिगी, आपका गाइड', open: 'सिगी से मदद खोलें', close: 'मदद बंद करें', hello: 'नमस्ते, मैं सिगी हूँ! मैं आपको घुमा सकता हूँ, जो दिख रहा है उसे समझा सकता हूँ, या आपके लिए कोई जाँच चला सकता हूँ।',
         tour: 'मुझे घुमाइए', here: 'यह पेज क्या है?', more: 'और सवाल', less: 'कम सवाल', ask: 'सिगी से पूछें', placeholder: 'पूछें, जैसे "स्तर 1 क्या है?"',
         send: 'भेजें', next: 'आगे', back: 'पीछे', end: 'टूर खत्म', done: 'टूर पूरा! कुछ भी पूछें, या जज पेज पर कोई शॉक प्रीसेट दबाएँ।',
         nomatch: 'इसके बारे में मुझे पक्का नहीं पता। मैं पूर्वानुमान, स्रोत, फ़र्ज़ी ख़बर से बचाव, पोर्टफोलियो सीमाएँ या भाषाएँ समझा सकता हूँ। नीचे के बटन आज़माएँ।',
-        bubble: 'नए हैं? मैं आपको घुमा सकता हूँ!', dismiss: 'बंद करें', step: 'चरण', of: 'में से', ok: 'ठीक है!' },
+        bubble: 'नए हैं? मैं आपको घुमा सकता हूँ!', dismiss: 'बंद करें', step: 'चरण', of: 'में से', ok: 'ठीक है!',
+        bigger: 'गाइड बड़ा करें', smaller: 'गाइड छोटा करें', hideQ: 'सवाल छिपाएँ', showQ: 'सवाल दिखाएँ' },
 }
 
 export function HelpBot() {
@@ -28,6 +30,9 @@ export function HelpBot() {
   const [open, setOpen] = useState(false)
   const [bubble, setBubble] = useState(false)
   const [all, setAll] = useState(false)
+  const [big, setBig] = useState(() => { try { return localStorage.getItem('sd-help-big') === '1' } catch { return false } })
+  const [showQ, setShowQ] = useState(() => { try { return localStorage.getItem('sd-help-q') !== '0' } catch { return true } })
+  const flip = (key: string, v: boolean, set: (b: boolean) => void) => { set(v); try { localStorage.setItem(key, v ? '1' : '0') } catch { /* private mode */ } }
   const [tourAt, setTourAt] = useState<number | null>(null)
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [text, setText] = useState('')
@@ -104,10 +109,11 @@ export function HelpBot() {
         </button>
       )}
       {open && (
-        <section id={panelId} role="dialog" aria-label={t.title} className="fixed bottom-20 right-3 z-40 flex max-h-[75vh] w-[min(94vw,24rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl md:bottom-6 md:right-6">
+        <section id={panelId} role="dialog" aria-label={t.title} className={`fixed bottom-20 right-3 z-40 flex flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl transition-[width,height] md:bottom-6 md:right-6 ${big ? 'h-[82vh] w-[min(96vw,46rem)]' : 'max-h-[75vh] w-[min(94vw,24rem)]'}`}>
           <header className="flex items-center gap-3 border-b border-line bg-raised px-4 py-3">
             <Mascot size={40} mood={mood} />
             <h2 className="flex-1 text-base font-semibold">{t.title}</h2>
+            <button type="button" onClick={() => flip('sd-help-big', !big, setBig)} aria-pressed={big} aria-label={big ? t.smaller : t.bigger} title={big ? t.smaller : t.bigger} className="hidden rounded-full border border-line p-1.5 hover:border-ink/40 sm:block">{big ? <Minimize2 className="h-4 w-4" aria-hidden="true" /> : <Maximize2 className="h-4 w-4" aria-hidden="true" />}</button>
             <button type="button" onClick={() => setOpen(false)} aria-label={t.close} className="rounded-full border border-line p-1.5 hover:border-ink/40"><X className="h-4 w-4" aria-hidden="true" /></button>
           </header>
           <div ref={log} role="log" aria-live="polite" aria-label={t.title} tabIndex={0} className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
@@ -132,11 +138,17 @@ export function HelpBot() {
             )}
           </div>
           <div className="border-t border-line p-3">
-            <div className="mb-2 flex flex-wrap gap-1.5">
+            <button type="button" onClick={() => flip('sd-help-q', !showQ, setShowQ)} aria-expanded={showQ} aria-controls={`${panelId}-qs`} className="mb-2 flex w-full items-center justify-between rounded-lg px-1 py-0.5 text-xs font-medium text-muted hover:text-ink">
+              <span>{showQ ? t.hideQ : t.showQ}</span>
+              {showQ ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronUp className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <div id={`${panelId}-qs`} hidden={!showQ} className={big ? 'mb-2 max-h-40 overflow-y-auto' : 'mb-2 max-h-48 overflow-y-auto'}>
+              <div className="flex flex-wrap gap-1.5">
               <button type="button" onClick={() => { say({ from: 'me', text: t.tour }); step(0) }} className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-bg">{t.tour}</button>
               <button type="button" onClick={() => { say({ from: 'me', text: t.here }); say({ from: 'bot', text: (PAGE_HELP[pathname] ?? PAGE_HELP['/'])![lang] }) }} className="rounded-full border border-line px-3 py-1 text-xs hover:border-ink/40">{t.here}</button>
               {chips.map((e) => <button key={e.id} type="button" onClick={() => ask(e)} className="rounded-full border border-line px-3 py-1 text-xs hover:border-ink/40">{e.q[lang]}</button>)}
               <button type="button" onClick={() => setAll((v) => !v)} aria-expanded={all} className="rounded-full px-2 py-1 text-xs text-info underline">{all ? t.less : t.more}</button>
+            </div>
             </div>
             <form onSubmit={submit} className="flex items-center gap-2">
               <label htmlFor={`${panelId}-q`} className="visually-hidden">{t.ask}</label>

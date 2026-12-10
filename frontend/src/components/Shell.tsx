@@ -1,4 +1,4 @@
-import { Activity, BarChart3, FileSearch, Gauge, LayoutDashboard, MessagesSquare, ShieldCheck, Terminal, type LucideIcon } from 'lucide-react'
+import { Activity, BarChart3, FileSearch, Gauge, LayoutDashboard, MessagesSquare, Moon, ShieldCheck, Sun, Terminal, type LucideIcon } from 'lucide-react'
 import clsx from 'clsx'
 import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
@@ -52,7 +52,7 @@ function RunChip() {
 
 export function Shell() {
   const t = useT()
-  const { ticker, setTicker, lang, setLang, mode, setMode, meta, disclaimer } = useApp()
+  const { ticker, setTicker, lang, setLang, mode, setMode, theme, toggleTheme, meta, disclaimer } = useApp()
   const { data: companies } = useAsync((s) => s.getCompanies(), [])
   const snapshot = !!meta && (meta.is_fallback || meta.cached_mode)
 
@@ -80,6 +80,10 @@ export function Shell() {
           {snapshot && <span title={t.snapshotHelp}><StatusPill tone="caution" icon={CloudOff}>{t.snapshot}</StatusPill></span>}
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <Seg label={t.mode} value={mode} onChange={setMode} options={[{ v: 'beginner', label: t.beginner }, { v: 'analyst', label: t.analyst }]} />
+            <button type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? t.theme.toLight : t.theme.toDark} title={theme === 'dark' ? t.theme.toLight : t.theme.toDark}
+              className="grid h-8 w-8 place-items-center rounded-full border border-line bg-raised text-ink hover:border-ink/40">
+              {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            </button>
             <Seg label={t.language} value={lang} onChange={setLang} options={[{ v: 'en', label: t.english }, { v: 'hi', label: t.hindi }]} />
           </div>
         </div>

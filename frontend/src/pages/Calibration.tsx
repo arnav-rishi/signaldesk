@@ -2,10 +2,12 @@ import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAx
 import { Card, ErrorState, Loading, Note, SectionLabel, Term, TextTable, pct } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
 import { useT } from '../i18n'
+import { tooltipStyle, useChartColors } from '../theme'
 import type { Calibration } from '../models'
 
 function Body({ c }: { c: Calibration }) {
   const t = useT()
+  const col = useChartColors()
   const pts = c.bins.map((b) => ({ x: b.mean_predicted * 100, y: b.observed_freq * 100, n: b.count }))
   const diag = [{ x: 0, y: 0 }, { x: 100, y: 100 }]
   const stats: [string, string][] = [
@@ -27,13 +29,13 @@ function Body({ c }: { c: Calibration }) {
         <div className="mt-4 h-72" role="img" aria-label={`${t.calibration.reliability}: ${t.calibration.predicted} vs ${t.calibration.observed}`}>
           <ResponsiveContainer>
             <ScatterChart margin={{ left: 0, right: 16, top: 8, bottom: 8 }}>
-              <CartesianGrid stroke="rgba(255,255,255,0.06)" />
-              <XAxis type="number" dataKey="x" domain={[0, 100]} unit="%" name={t.calibration.predicted} tick={{ fill: '#9A9A9A', fontSize: 11 }} />
-              <YAxis type="number" dataKey="y" domain={[0, 100]} unit="%" name={t.calibration.observed} tick={{ fill: '#9A9A9A', fontSize: 11 }} width={44} />
+              <CartesianGrid stroke={col.grid} />
+              <XAxis type="number" dataKey="x" domain={[0, 100]} unit="%" name={t.calibration.predicted} tick={{ fill: col.tick, fontSize: 11 }} />
+              <YAxis type="number" dataKey="y" domain={[0, 100]} unit="%" name={t.calibration.observed} tick={{ fill: col.tick, fontSize: 11 }} width={44} />
               <ZAxis dataKey="n" range={[60, 260]} name="n" />
-              <Tooltip contentStyle={{ background: '#141414', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12 }} />
-              <Scatter data={pts} fill="#34D399" isAnimationActive={false} />
-              <Scatter data={diag} line={{ stroke: '#9A9A9A', strokeDasharray: '4 4' }} shape={() => <g />} isAnimationActive={false} legendType="none" />
+              <Tooltip contentStyle={tooltipStyle(col)} />
+              <Scatter data={pts} fill={col.up} isAnimationActive={false} />
+              <Scatter data={diag} line={{ stroke: col.tick, strokeDasharray: '4 4' }} shape={() => <g />} isAnimationActive={false} legendType="none" />
             </ScatterChart>
           </ResponsiveContainer>
         </div>

@@ -1,6 +1,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { RiskLimit, StressScenario } from '../models'
 import { useT } from '../i18n'
+import { tooltipStyle, useChartColors } from '../theme'
 import { StateBadge, TextTable } from './ui'
 
 export function LimitMeter({ limit, inverse = false }: { limit: RiskLimit; inverse?: boolean }) {
@@ -23,18 +24,19 @@ export function LimitMeter({ limit, inverse = false }: { limit: RiskLimit; inver
 
 export function StressChart({ scenarios }: { scenarios: StressScenario[] }) {
   const t = useT()
+  const c = useChartColors()
   return (
     <div>
       <div className="h-64" role="img" aria-label={t.portfolio.stress}>
         <ResponsiveContainer>
           <BarChart data={scenarios} layout="vertical" margin={{ left: 8, right: 24 }}>
-            <CartesianGrid stroke="rgba(255,255,255,0.06)" horizontal={false} />
-            <XAxis type="number" tick={{ fill: '#9A9A9A', fontSize: 11 }} unit="%" />
-            <YAxis dataKey="name" type="category" width={120} tick={{ fill: '#F5F5F5', fontSize: 12 }} />
-            <Tooltip contentStyle={{ background: '#141414', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 12 }} formatter={(v) => [`${Number(v).toFixed(2)}%`, t.portfolio.impact]} />
-            <ReferenceLine x={0} stroke="#9A9A9A" />
+            <CartesianGrid stroke={c.grid} horizontal={false} />
+            <XAxis type="number" tick={{ fill: c.tick, fontSize: 11 }} unit="%" />
+            <YAxis dataKey="name" type="category" width={120} tick={{ fill: c.ink, fontSize: 12 }} />
+            <Tooltip contentStyle={tooltipStyle(c)} formatter={(v) => [`${Number(v).toFixed(2)}%`, t.portfolio.impact]} />
+            <ReferenceLine x={0} stroke={c.tick} />
             <Bar dataKey="impact_pct" isAnimationActive={false} radius={4}>
-              {scenarios.map((s) => <Cell key={s.name} fill={s.impact_pct < 0 ? '#F87171' : '#34D399'} />)}
+              {scenarios.map((s) => <Cell key={s.name} fill={s.impact_pct < 0 ? c.down : c.up} />)}
             </Bar>
           </BarChart>
         </ResponsiveContainer>

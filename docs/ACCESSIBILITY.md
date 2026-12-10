@@ -1,6 +1,6 @@
 # Accessibility (target: WCAG 2.2 AA)
 
-Automated: `frontend/e2e/a11y.spec.ts` runs axe-core (tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) on **every page in English and Hindi**: zero violations.
+Automated: `frontend/e2e/a11y.spec.ts` runs axe-core in the **dark theme (English and Hindi) and the light theme** (tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) on **every page in English and Hindi**: zero violations.
 It also checks the skip link, landmarks, and that no page scrolls horizontally at 390 px.
 
 What is implemented

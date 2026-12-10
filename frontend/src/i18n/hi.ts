@@ -8,6 +8,7 @@ export const hi: Dict = {
   english: 'English',
   hindi: 'हिन्दी',
   language: 'भाषा',
+  theme: { toLight: 'हल्का थीम चुनें', toDark: 'गहरा थीम चुनें', light: 'हल्का', dark: 'गहरा' },
   mode: 'मोड',
   snapshot: 'स्नैपशॉट डेटा',
   snapshotHelp: 'इस स्क्रीन का कुछ डेटा पिछली सफल लाइव प्राप्ति का लेबल लगा स्नैपशॉट है, लाइव नहीं।',

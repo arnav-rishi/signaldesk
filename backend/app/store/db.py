@@ -37,6 +37,14 @@ def init_db(url: str | None = None) -> Engine:
     return engine
 
 
+def dispose() -> None:
+    """Close the pool and forget the engine so the database file can be replaced."""
+    global _engine, _factory
+    if _engine is not None:
+        _engine.dispose()
+    _engine = _factory = None
+
+
 def ensure_db() -> None:
     """Initialise once. Never replaces an engine that tests (or the CLI) already configured."""
     if _factory is None:

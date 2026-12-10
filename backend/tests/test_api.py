@@ -56,7 +56,8 @@ def client(tmp_path, monkeypatch):  # type: ignore[no-untyped-def]
         lambda: __import__("app.schemas", fromlist=["Calibration"]).Calibration.model_validate(base["calibration"]),
     )
     monkeypatch.setattr(main, "latest_quotes", lambda: ({t: (100.0, 0.5) for t in TICKERS}, False, idx[-1]))
-    monkeypatch.setattr(main, "_seed_if_empty", lambda: None)
+    monkeypatch.setattr(main, "_refresh_in_background", lambda: None)
+    monkeypatch.setattr(main.snapshot, "install_if_empty", lambda: False)
     monkeypatch.setattr(col, "refresh_macro", lambda *a, **k: 0)
     monkeypatch.setattr(col, "refresh_ticker", lambda *a, **k: 0)
     monkeypatch.setenv("LLM_API_KEY", "")
@@ -210,3 +211,33 @@ def test_runs_history_records_reruns(client) -> None:  # type: ignore[no-untyped
     client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": item["item_id"]})
     runs = client.get("/runs").json()["data"]
     assert runs and runs[0]["kind"] == "rerun" and runs[0]["gate_decision"] == "quarantined"
+
+
+def test_unverified_user_items_never_enter_the_debate_ledger(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A sanitised/quarantined/pending judge item must leave the ledger (and every prompt) untouched."""
+    import app.pipeline.analyse as an
+
+    seen: list[list[str]] = []
+    real = an.run_debate
+
+    def spy(run_id, ticker, header, claims, titles, rounds=2):  # type: ignore[no-untyped-def]
+        seen.append(sorted(c.claim_id for c in claims))
+        return real(run_id, ticker, header, claims, titles, rounds=rounds)
+
+    monkeypatch.setattr(an, "run_debate", spy)
+    client.post("/analysis/rerun", json={"ticker": "HDFCBANK"})
+    base = seen[-1]
+    for preset in ("fake",):
+        item = add(client, preset)
+        client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": item["item_id"]})
+        assert seen[-1] == base
+    pdf = client.post(
+        "/feed/items",
+        data={"type": "document", "source_name": "upload", "text": ""},
+        files={"file": ("n.pdf", poisoned_pdf(), "application/pdf")},
+    ).json()["data"]
+    client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": pdf["item_id"]})
+    assert seen[-1] == base  # sanitised document: ledger identical to before
+    real_item = add(client, "real")
+    client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": real_item["item_id"]})
+    assert seen[-1] != base  # an accepted Tier-1 item DOES enter the ledger (rule-based extractor in tests)

@@ -110,3 +110,14 @@ def test_parse_html_hidden_and_comments() -> None:
     reasons = {h.reason for h in p.hidden}
     assert "css_hidden" in reasons and "html_alt" in reasons
     assert parse_pdf is not None
+
+
+def test_a_gate_upgrade_never_overwrites_the_domain_tier(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """Otherwise a one-off live-feed match would make a URL-less paste look like a genuine Tier 1 source forever."""
+    db.init_db(f"sqlite:///{tmp_path / 'u.db'}")
+    with db.session_scope() as s:
+        d, _ = repo.save_document(s, normalise(title="t", text="RBI raises policy repo rate by 25 bps", url=""))
+        assert d.tier == 4
+        repo.set_gate(s, d.doc_id, "accepted", None, 1, True, [])
+        again = repo.get_document(s, d.doc_id)
+    assert again is not None and again.tier == 4 and again.effective_tier == 1 and again.eligible

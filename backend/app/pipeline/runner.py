@@ -12,6 +12,7 @@ from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 
 from app.config import TICKERS
+from app.ingest.prices import get_prices
 from app.llm import current_stats, get_llm, reset_stats
 from app.pipeline import analyse, collect, portfolio
 from app.schemas import Forecast, RunDiff, RunReason
@@ -61,7 +62,12 @@ class Timer:
 
 
 def analyse_ticker(
-    ticker: str, run_id: str, refresh: bool = True, timer: Timer | None = None, item_doc_id: str | None = None
+    ticker: str,
+    run_id: str,
+    refresh: bool = True,
+    timer: Timer | None = None,
+    item_doc_id: str | None = None,
+    backlog: bool = True,
 ):  # type: ignore[no-untyped-def]
     """Stages 1-5 for one ticker. Returns (forecast, debate, docs, gate results, ledger)."""
     timer = timer or Timer(None)
@@ -82,7 +88,7 @@ def analyse_ticker(
 
     def verify() -> str:
         with session_scope() as s:
-            box["led"] = analyse.build_ledger(s, box["docs"], box["res"])
+            box["led"] = analyse.build_ledger(s, box["docs"], box["res"], backlog)
         led = box["led"]
         return f"{len(led.claims)} of {led.drafted} drafted claims verified"
 
@@ -128,6 +134,10 @@ def analyse_all(kind: str = "seed", workers: int = 4, refresh: bool = True) -> s
         run_id = new_run_id()
         reset_stats()
         t0 = time.perf_counter()
+        try:
+            get_prices("5y", force=True)  # live prices for sizing, not the boot snapshot
+        except Exception:  # noqa: BLE001
+            log.warning("live prices unavailable; using the labelled snapshot")
         with session_scope() as s:
             collect.refresh_macro(s, force=refresh)
         for t in TICKERS:  # live fetches stay sequential (Google News is rate limited)
@@ -181,7 +191,7 @@ def rerun(ticker: str, item_id: str | None, doc_id: str | None, refresh: bool = 
                     before = repo.latest_forecast(s, ticker)
                     old_w = {p.ticker: p.weight for p in portfolio.current_portfolio(s).positions}
                 timer = Timer(events.append)
-                f, _, docs, res, led = analyse_ticker(ticker, run_id, refresh, timer, doc_id)
+                f, _, docs, res, led = analyse_ticker(ticker, run_id, refresh, timer, doc_id, backlog=False)
                 notes, new_w = _risk(timer)
                 gate = res.get(doc_id) if doc_id else None
                 with session_scope() as s:

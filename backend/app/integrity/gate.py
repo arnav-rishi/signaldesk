@@ -82,7 +82,9 @@ def _scan_cached(doc: SourceDocument) -> list[scanner.Hit]:
 
 def _pre(doc: SourceDocument, use_classifier: bool) -> _Pre:
     hits = _scan_cached(doc)
-    if use_classifier and (doc.tier >= 3 or doc.kind == "document"):
+    if (
+        use_classifier and doc.origin == "user"
+    ):  # live feeds get the deterministic scanner; the LLM layer guards user input
         hits = scanner.dedupe(hits + classify(doc.text))
     inj = scanner.injection_hits(hits)
     soft = [

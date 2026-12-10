@@ -250,3 +250,23 @@ def test_user_supplied_documents_never_corroborate_each_other() -> None:
     )  # accepted by domain, as the real-shock preset requires
     live_release = mkdoc(RBI_RELEASE, url=RBI, publisher="RBI", ticker=None, kind="macro")
     assert run(claim, live_release)[0].decision == "accepted"  # but a release we fetched ourselves does confirm it
+
+
+def test_a_notice_that_merely_mentions_repo_and_the_number_does_not_confirm_a_rate_hike() -> None:
+    claim = mkdoc("RBI raises policy repo rate by 25 bps", url="", publisher="judge", ticker=None)
+    mention = mkdoc(
+        "Liquidity operations: the repo window will be open; changes of 25 basis points in margins were discussed.",
+        url=RBI,
+        publisher="RBI",
+        ticker=None,
+        kind="macro",
+    )
+    wrong_way = mkdoc(
+        "MPC decided to reduce the policy repo rate by 25 basis points to 6.25 per cent.",
+        url=RBI,
+        publisher="RBI",
+        ticker=None,
+        kind="macro",
+    )
+    assert run(claim, mention)[0].decision == "pending"
+    assert run(claim, wrong_way)[0].decision == "pending"  # a CUT does not confirm a HIKE

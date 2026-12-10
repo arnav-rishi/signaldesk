@@ -20,7 +20,7 @@ from app.schemas import Claim, Debate, Forecast, SourceDocument
 from app.store import repo
 
 log = logging.getLogger(__name__)
-MAX_EXTRACT_PER_RUN = 14
+MAX_EXTRACT_PER_RUN = int(os.getenv("MAX_EXTRACT_PER_RUN", "10"))
 MAX_LEDGER = 32
 ROUNDS = int(os.getenv("DEBATE_ROUNDS", "2"))
 
@@ -34,32 +34,46 @@ class Ledger:
     method: str = "llm"
 
 
-def build_ledger(s: Session, docs: list[SourceDocument], results: dict[str, GateResult]) -> Ledger:
+def build_ledger(
+    s: Session, docs: list[SourceDocument], results: dict[str, GateResult], backlog: bool = True
+) -> Ledger:
     """Extract + verify claims for every document that may reach the extractor (never quarantined ones)."""
     led = Ledger()
     order = sorted(
         (d for d in docs if results[d.doc_id].decision != "quarantined"),
         key=lambda d: (results[d.doc_id].tier, -(d.published_at or d.fetched_at).timestamp()),
     )
-    fresh = 0
+    fresh: list[tuple[SourceDocument, list[Claim], list[str]]] = []
+    for d in order:
+        # a judge rerun (backlog=False) extracts only the judge's new item, so the live ledger cannot drift between runs
+        if (
+            (backlog or d.origin == "user")
+            and not repo.claims_for_doc(s, d.doc_id)
+            and len(fresh) < MAX_EXTRACT_PER_RUN
+        ):
+            drafted, rejected, led.method = extractor.extract(d, results[d.doc_id].sanitised_text or d.text)
+            fresh.append((d, drafted, rejected))
+    # ONE batched verification pass for everything extracted in this run
+    kept_all, dropped_all = verifier.verify_many([(c, d) for d, drafted, _ in fresh for c in drafted])
+    for d, drafted, rejected in fresh:
+        mine = {c.claim_id for c in drafted}
+        kept = [c for c in kept_all if c.claim_id in mine]
+        dropped = [c for c in dropped_all if c.claim_id in mine]
+        repo.delete_claims_for_doc(s, d.doc_id)
+        repo.save_claims(s, kept + dropped, d.ticker)
+        led.drafted += len(drafted) + len(rejected)
+        led.dropped += [f"{c.claim_id}: {c.drop_reason}" for c in dropped] + rejected
     for d in order:
         r = results[d.doc_id]
         existing = repo.claims_for_doc(s, d.doc_id)
-        if not existing and fresh < MAX_EXTRACT_PER_RUN:
-            fresh += 1
-            clean = r.sanitised_text or d.text
-            drafted, rejected, led.method = extractor.extract(d, clean)
-            kept, dropped = verifier.verify(drafted, d)
-            repo.delete_claims_for_doc(s, d.doc_id)
-            repo.save_claims(s, kept + dropped, d.ticker)
-            led.drafted += len(drafted) + len(rejected)
-            led.dropped += [f"{c.claim_id}: {c.drop_reason}" for c in dropped] + rejected
-            existing = kept + dropped
-        elif existing:
+        if d.doc_id not in {x.doc_id for x, _, _ in fresh} and existing:
             led.drafted += len(existing)
             led.dropped += [f"{c.claim_id}: {c.drop_reason}" for c in existing if c.status == "unsupported"]
+        # Judge/user-added items reach the debate ONLY when accepted and eligible: a quarantined, sanitised or pending
+        # item must leave the ledger (and therefore every prompt) exactly as it was, so the forecast cannot move.
+        user_ctx_only = d.origin == "user" and not (r.eligible and r.decision == "accepted")
         for c in existing:
-            if c.status == "unsupported":
+            if c.status == "unsupported" or user_ctx_only:
                 continue
             # eligibility and tier are re-derived from the CURRENT gate decision, not stored state
             led.claims.append(

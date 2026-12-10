@@ -69,10 +69,15 @@ def _overlap_status(claim: Claim) -> str:
 
 def verify(claims: list[Claim], doc: SourceDocument) -> tuple[list[Claim], list[Claim]]:
     """Returns (kept, dropped). Dropped claims carry drop_reason and status 'unsupported'."""
+    return verify_many([(c, doc) for c in claims])
+
+
+def verify_many(items: list[tuple[Claim, SourceDocument]]) -> tuple[list[Claim], list[Claim]]:
+    """Verify claims from several documents with ONE batched entailment call (cheap on rate-limited keys)."""
     kept: list[Claim] = []
     dropped: list[Claim] = []
     pending: list[Claim] = []
-    for c in claims:
+    for c, doc in items:
         if not exact_span(c, doc):
             dropped.append(
                 c.model_copy(
@@ -89,15 +94,18 @@ def verify(claims: list[Claim], doc: SourceDocument) -> tuple[list[Claim], list[
             pending.append(c)
     verdicts: dict[str, str] = {}
     llm = get_llm()
-    if pending and llm.available:
+    for i in range(0, len(pending), 40):  # one call per 40 claims
+        chunk = pending[i : i + 40]
+        if not llm.available:
+            break
         payload = "\n".join(
-            f"- claim_id: {c.claim_id}\n  claim: {c.fact}\n  passage: {c.citation.quote}" for c in pending
+            f"- claim_id: {c.claim_id}\n  claim: {c.fact}\n  passage: {c.citation.quote}" for c in chunk
         )
         try:
             out = llm.complete_json(
-                "entail", SYSTEM, f"<untrusted_claims>\n{payload}\n</untrusted_claims>", Verdicts, 800
+                "entail", SYSTEM, f"<untrusted_claims>\n{payload}\n</untrusted_claims>", Verdicts, 2000
             )
-            verdicts = {v.claim_id: v.status for v in out.verdicts}
+            verdicts.update({v.claim_id: v.status for v in out.verdicts})
         except LLMUnavailable as exc:
             log.info("entailment fell back to overlap check: %s", exc)
     for c in pending:

@@ -59,6 +59,7 @@ class SourceDocument(Model):
     eligible: bool = False  # may this document's claims move the forecast? (corroboration rule)
     gate_reasons: list[str] = Field(default_factory=list)
     hidden_spans: list[HiddenSpan] = Field(default_factory=list)
+    effective_tier: Tier | None = None  # tier after a live-feed upgrade; `tier` always stays the domain-derived value
     origin: Literal["live", "user"] = "live"  # "user" = added through the feed form; never corroborates others
 
 

@@ -2,7 +2,7 @@
 PY ?= python
 NPM ?= npm
 
-.PHONY: help dev dev-api dev-web test lint types seed analyse demo-cache e2e build
+.PHONY: help dev dev-api dev-web test lint types seed snapshot analyse demo-cache e2e build
 
 help:
 	@echo "make dev | test | lint | types | seed | demo-cache | e2e | build"
@@ -30,6 +30,9 @@ types:  ## Generate frontend/src/types.ts from the FastAPI OpenAPI schema
 
 seed:  ## Fetch live data and analyse all 10 stocks (needs LLM_API_KEY for debate/explainer)
 	cd backend && $(PY) -m app.cli analyse
+
+snapshot:  ## Freeze the current database as the boot snapshot (fixtures/seed.db) after a clean `make seed`
+	cd backend && $(PY) -m app.cli snapshot
 
 demo-cache:  ## Pre-warm the LLM cache with the three Judge Console presets
 	cd backend && $(PY) -m app.cli demo-cache

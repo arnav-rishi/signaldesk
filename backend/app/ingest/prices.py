@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from dataclasses import dataclass
 
@@ -56,9 +57,36 @@ def _from_snapshot(payload: dict) -> PriceData:
     return PriceData(close, volume, True, idx[-1])
 
 
-def get_prices(period: str = "5y", force: bool = False) -> PriceData:
+_warming: set[str] = set()
+
+
+def _warm_in_background(period: str) -> None:
+    def run() -> None:
+        try:
+            get_prices(period, force=True)
+        except Exception:  # noqa: BLE001
+            log.warning("background price refresh failed")
+        finally:
+            _warming.discard(period)
+
+    if period not in _warming:
+        _warming.add(period)
+        threading.Thread(target=run, daemon=True).start()
+
+
+def get_prices(period: str = "5y", force: bool = False, fast: bool = False) -> PriceData:
+    """`fast=True` (used by request handlers): never block a page on a live download. With a cold cache it serves the
+    labelled snapshot at once (is_fallback=True) and refreshes live data in the background."""
     hit = _CACHE.get(period)
     if hit and not force and time.time() - hit[0] < TTL_S:
+        return hit[1]
+    if fast and hit is None:
+        snap = load_snapshot(f"prices_{period}")
+        if snap is not None:
+            _warm_in_background(period)
+            return _from_snapshot(snap[0])
+    if fast and hit is not None and not force:
+        _warm_in_background(period)  # stale: serve what we have, refresh quietly
         return hit[1]
     try:
         data = _download(period)
@@ -75,7 +103,7 @@ def get_prices(period: str = "5y", force: bool = False) -> PriceData:
 
 def latest_quotes() -> tuple[dict[str, tuple[float, float]], bool, pd.Timestamp]:
     """{ticker: (last_price, change_pct)}, is_fallback, as_of."""
-    d = get_prices("5y")
+    d = get_prices("5y", fast=True)
     last, prev = d.close.iloc[-1], d.close.iloc[-2]
     out = {c: (float(last[c]), float((last[c] / prev[c] - 1) * 100)) for c in d.close.columns if c != "NIFTY"}
     return out, d.is_fallback, d.as_of

@@ -80,6 +80,10 @@ def main() -> None:
                     f"{t:<11} prior {f.prior_p:.0%} -> {f.posterior_p:.0%} [{f.interval_low:.0%}-{f.interval_high:.0%}] "
                     f"{f.verified_claims} claims, {len(f.shifts)} shifts, llm={f.llm_available}"
                 )
+    elif cmd == "snapshot":
+        from app.store.snapshot import write_snapshot
+
+        write_snapshot()
     elif cmd == "demo-cache":
         from app.pipeline.demo import warm
 

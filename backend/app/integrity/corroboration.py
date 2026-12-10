@@ -69,11 +69,23 @@ def numbers_in(text: str) -> frozenset[str]:
     return frozenset(out)
 
 
+_UP = re.compile(r"\b(rais\w*|hik\w*|increas\w*|rais(e|ed|es)|lift\w*|higher|up)\b")
+_DOWN = re.compile(r"\b(cut\w*|reduc\w*|lower\w*|decreas\w*|slash\w*|down)\b")
+
+
+def _direction(text: str) -> str:
+    up, down = bool(_UP.search(text)), bool(_DOWN.search(text))
+    return "up" if up and not down else "down" if down and not up else ""
+
+
 def matches_event(text_a: str, text_b: str) -> bool:
     """Same-event heuristic: enough shared content words, and no contradicting figures."""
     ta, tb = content_tokens(text_a), content_tokens(text_b)
     shared = ta & tb
     if len(shared) < 3 or overlap_coef(ta, tb) < MATCH_OVERLAP:
+        return False
+    da, db = _direction(fold(text_a)[0]), _direction(fold(text_b)[0])
+    if da and db and da != db:  # opposite directions (hike vs cut, rises vs falls) never corroborate each other
         return False
     na, nb = numbers_in(text_a), numbers_in(text_b)
     bps_a = {n for n in na if n.endswith("bps")}
@@ -130,11 +142,18 @@ def active_check(doc_text: str, tier1_pool: list[Candidate]) -> list[Candidate]:
 
 
 def _macro_agrees(claim: str, release: str) -> bool:
-    """A rate claim matches a regulator release only if the key term AND the size both appear."""
-    cl, rl = fold(claim)[0], fold(release)[0]
-    key = next((t for t in ("repo", "policy rate", "crr", "slr", "reverse repo") if t in cl), None)
-    if not key or key not in rl:
+    """A rate claim matches a regulator release only if the release ANNOUNCES the same change: the key term, a matching
+    size and the same direction all appear in one sentence (so a notice that merely mentions 'repo' does not count)."""
+    cl = fold(claim)[0]
+    key = next(
+        (t for t in ("policy repo rate", "repo rate", "policy rate", "repo", "crr", "slr", "reverse repo") if t in cl),
+        None,
+    )
+    want = {n for n in numbers_in(claim) if n.endswith("bps")}
+    d = _direction(cl)
+    if not key or not want or not d:
         return False
-    nc, nr = numbers_in(claim), numbers_in(release)
-    bc = {n for n in nc if n.endswith("bps")}
-    return bool(bc) and bool(bc & nr)
+    for sent in re.split(r"(?<=[.!?])\s+|\n+", fold(release)[0]):
+        if key.split()[-1] in sent and want & numbers_in(sent) and _direction(sent) == d:
+            return True
+    return False

@@ -32,7 +32,7 @@ def evidence_view(ticker: str) -> EvidenceView:
     for c in kept:
         d = by_doc.get(c.citation.doc_id)
         if d:
-            c.eligible, c.tier = d.eligible and d.gate_decision == "accepted", d.tier
+            c.eligible, c.tier = d.eligible and d.gate_decision == "accepted", d.effective_tier or d.tier
     docs.sort(key=lambda d: (d.tier, -(d.published_at or d.fetched_at).timestamp()))
     srcs = sorted({d.publisher for d in docs})
     return EvidenceView(

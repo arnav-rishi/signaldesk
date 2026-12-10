@@ -29,7 +29,7 @@ def make_meta(
         started_at=row.started_at if row else STARTED,
         data_as_of=data_as_of or (row.started_at if row else None),
         is_fallback=is_fallback,
-        cached_mode=cached_mode,
+        cached_mode=cached_mode or bool(row and row.kind == "snapshot"),
         llm_calls=int(payload.get("llm_calls", st.calls)),
         cache_hits=int(payload.get("cache_hits", st.cache_hits)),
         est_cost=float(payload.get("est_cost", round(st.cost, 4))),

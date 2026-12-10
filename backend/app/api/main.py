@@ -40,7 +40,7 @@ from app.schemas import (
     TradeCheck,
     TradeTicket,
 )
-from app.store import repo
+from app.store import repo, snapshot
 from app.store.db import ensure_db, session_scope
 
 log = logging.getLogger(__name__)
@@ -49,20 +49,27 @@ log = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
     ensure_db()
-    threading.Thread(target=_seed_if_empty, daemon=True).start()  # seed on boot for ephemeral-disk hosts
+    try:
+        snapshot.install_if_empty()  # first page renders at once from a real, labelled snapshot
+    except Exception:  # noqa: BLE001
+        log.exception("could not install the boot snapshot")
+    threading.Thread(target=_refresh_in_background, daemon=True).start()
     yield
 
 
-def _seed_if_empty() -> None:
-    time.sleep(int(os.getenv("SEED_DELAY_S", "20")))  # let the port open and /health pass before the heavy first run
+def _refresh_in_background() -> None:
+    """Refresh from LIVE sources after boot; the snapshot (if installed) keeps serving meanwhile.
+    Set REFRESH_ON_BOOT=0 to skip the refresh when a snapshot is present (saves LLM spend on frequent restarts)."""
+    time.sleep(int(os.getenv("SEED_DELAY_S", "20")))  # let the port open and /health pass first
     try:
         with session_scope() as s:
-            empty = not repo.latest_forecasts(s)
-        if empty:
-            log.info("empty database: running first analysis from live sources")
-            runner.analyse_all(kind="seed", workers=int(os.getenv("SEED_WORKERS", "2")))
+            have_data = bool(repo.latest_forecasts(s))
+        if have_data and os.getenv("REFRESH_ON_BOOT", "1") != "1":
+            return
+        log.info("refreshing from live sources")
+        runner.analyse_all(kind="seed", workers=int(os.getenv("SEED_WORKERS", "2")))
     except Exception:  # noqa: BLE001
-        log.exception("boot seed failed")
+        log.exception("background refresh failed; the snapshot keeps serving")
 
 
 app = FastAPI(
@@ -128,7 +135,7 @@ def prices(ticker: str, days: int = Query(30, ge=5, le=260)) -> Envelope[dict]:
     from app.ingest.prices import get_prices
 
     t = _ticker(ticker)
-    d = get_prices("5y")
+    d = get_prices("5y", fast=True)
     c = d.close[[t, "NIFTY"]].dropna().tail(days)
     base = c.iloc[0]
     rebased = (c / base * 100).round(2)

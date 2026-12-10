@@ -88,12 +88,14 @@ def set_gate(
         return
     row.gate_decision = decision
     row.sanitised_text = sanitised_text
-    if tier is not None:
-        row.tier = tier
     payload = dict(row.payload)
-    payload.update(eligible=eligible, gate_reasons=reasons or [], gate_decision=decision)
-    if tier is not None:
-        payload["tier"] = tier
+    # `tier` is derived from the URL's domain and is NEVER overwritten (otherwise a one-off upgrade would be trusted forever).
+    payload.update(
+        eligible=eligible,
+        gate_reasons=reasons or [],
+        gate_decision=decision,
+        effective_tier=tier if tier is not None and tier != row.tier else None,
+    )
     row.payload = payload  # reassign so SQLAlchemy sees the JSON change
 
 

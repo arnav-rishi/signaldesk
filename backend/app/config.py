@@ -43,8 +43,9 @@ class Settings(BaseSettings):
     llm_api_key: str = ""
     llm_base_url: str = ""
     llm_timeout_s: float = 40.0
-    llm_price_in_per_m: float = 1.0
-    llm_price_out_per_m: float = 5.0
+    llm_max_rpm: int = 0  # 0 = unlimited. Set ~10 for free tiers (e.g. Gemini) so calls are paced, not rejected
+    llm_price_in_per_m: float = 0.10
+    llm_price_out_per_m: float = 0.50
     llm_cache_dir: str = str(BACKEND_DIR / "data" / "llm_cache")
 
     # Risk limits (CLAUDE.md rule 4). Enforced only in app/risk, never by an LLM.

@@ -37,8 +37,10 @@ def mkdoc(
 
 
 @pytest.fixture(autouse=True)
-def _no_llm():
-    """Unit tests never touch a real provider."""
+def _no_llm(monkeypatch):
+    """Unit tests never touch a real provider, even when backend/.env holds a real key."""
+    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("LLM_MAX_RPM", "0")
     set_llm(None)
     from app.config import get_settings
 

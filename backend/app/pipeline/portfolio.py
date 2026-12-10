@@ -13,7 +13,7 @@ from app.store import repo
 
 
 def risk_context() -> tuple[rm.RiskContext, dict[str, float]]:
-    d = get_prices("5y")
+    d = get_prices("5y", fast=True)
     rets = d.close.pct_change().tail(252).drop(columns=["NIFTY"], errors="ignore")
     betas = rm.compute_betas(rets, d.close["NIFTY"].pct_change().tail(252))
     s = get_settings()

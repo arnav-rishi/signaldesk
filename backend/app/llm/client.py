@@ -52,6 +52,19 @@ class Stats:
 
 
 _stats = Stats()
+_pace_lock = threading.Lock()
+_next_allowed = 0.0
+
+
+def _pace(rpm: int, extra_wait: float = 0.0) -> None:
+    """Global pacing: at most `rpm` requests per minute across all threads; also honours server back-off."""
+    global _next_allowed
+    with _pace_lock:
+        now = time.time()
+        start = max(now, _next_allowed)
+        _next_allowed = start + (60.0 / rpm if rpm > 0 else 0.0) + extra_wait
+    if start > now:
+        time.sleep(start - now)
 
 
 def reset_stats() -> Stats:
@@ -132,7 +145,8 @@ class LLMClient:
                 "response_format": {"type": "json_object"},
             }
         last = "unknown"
-        for attempt in range(3):
+        for attempt in range(5):
+            _pace(s.llm_max_rpm)
             try:
                 r = httpx.post(url, headers=headers, json=body, timeout=s.llm_timeout_s)
             except httpx.HTTPError as exc:
@@ -144,7 +158,13 @@ class LLMClient:
                 continue
             if r.status_code in (429, 500, 502, 503, 529):
                 last = f"http {r.status_code}"
-                time.sleep(1.5 * (attempt + 1))
+                try:
+                    wait = float(r.headers.get("retry-after", "") or 0)
+                except ValueError:
+                    wait = 0.0
+                wait = min(max(wait, 4.0 * (attempt + 1)), 60.0) if r.status_code == 429 else 1.5 * (attempt + 1)
+                _pace(s.llm_max_rpm, extra_wait=wait)  # push the shared schedule back so other threads also wait
+                time.sleep(wait)
                 continue
             if r.status_code >= 400:
                 log.error("llm http %s: %s", r.status_code, r.text[:300])  # logged server-side only
@@ -175,18 +195,25 @@ class LLMClient:
             raise LLMUnavailable("no LLM_API_KEY configured")
         tin = tout = 0
         err = ""
-        for _attempt in range(2):
+        budget = max(max_tokens * 3, 3000)  # reasoning models spend part of max_tokens before the visible answer
+        for _attempt in range(3):
             prompt = (
                 user if not err else f"{user}\n\nYour previous reply was invalid ({err}). Reply with valid JSON only."
             )
-            text, a, b = self._post(system, prompt, max_tokens)
+            text, a, b = self._post(system, prompt, budget)
             tin, tout = tin + a, tout + b
             try:
                 out = schema.model_validate(json.loads(_extract_json(text)))
                 break
             except (ValueError, ValidationError) as exc:
                 err = str(exc)[:200]
+                if "Unterminated" in err or "Expecting" in err:
+                    budget = min(budget * 2, 16000)  # looks truncated: give the next attempt more room
+                pos = getattr(exc, "pos", None)
+                if pos is not None:
+                    log.warning("llm step=%s parse error near %r", step, text[max(0, pos - 50) : pos + 50])
         else:
+            log.warning("llm step=%s schema validation failed: %s | raw=%s", step, err, text[:400].replace("\n", " "))
             raise LLMUnavailable("model output failed schema validation")
         self._cache_put(key, out.model_dump(mode="json"))
         cost = tin / 1e6 * self.s.llm_price_in_per_m + tout / 1e6 * self.s.llm_price_out_per_m

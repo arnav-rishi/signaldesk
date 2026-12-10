@@ -32,7 +32,10 @@ JUDGE = (
     "Decide which arguments to accept or reject (cite their arg_id and give a reason). "
     "Propose probability shifts in LOG-ODDS: each shift is a number between -0.4 and 0.4 and MUST cite claim_ids marked eligible=yes "
     "(a code-based referee clamps, validates and may discard them; you never set the probability yourself). "
-    "Positive means more likely to beat NIFTY 50. Use a small shift when evidence is thin and no shift when nothing changes. "
+    "Positive means more likely to beat NIFTY 50. Size by materiality: about 0.05 to 0.15 for thin or indirect evidence, up to 0.4 for strong direct evidence. "
+    "If the ledger holds eligible=yes claims about a macro or regulatory event (for example a policy rate decision) or a company event that plausibly affects THIS company or its sector, "
+    "you MUST propose at least one shift for it, positive or negative, and the reason must state the mechanism (for a rate hike: effect on lending margins, credit costs, funding costs or valuations for this sector). "
+    "Return no shifts only if no eligible claim bears on this stock. Never base a shift on an eligible=no claim. "
     'Return JSON only: {"thesis": "exactly three short sentences", "thesis_claim_ids": ["..."], '
     '"accepted": [{"arg_id": "...", "reason": "..."}], "rejected": [{"arg_id": "...", "reason": "..."}], '
     '"proposed_shifts": [{"claim_ids": ["..."], "delta": 0.0, "reason": "..."}], '

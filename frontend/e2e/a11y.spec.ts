@@ -67,3 +67,11 @@ test('a slow server never shows a blank or stale page: splash, top bar and a sta
   await expect(page.getByText(/likely to beat NIFTY 50/)).toBeVisible({ timeout: 20_000 })
   await expect(page.getByRole('progressbar')).toHaveCount(0)              // and it all disappears once data is in
 })
+
+test('Listen plays the real Gnani.ai voice and credits it (falls back to the browser voice if the service is down)', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /explain simply/i }).click()
+  await page.getByRole('button', { name: /^listen$/i }).click()
+  await expect(page.getByText(/voice by gnani\.ai/i)).toBeVisible({ timeout: 40_000 })
+  await expect(page.getByRole('button', { name: /^stop$/i })).toBeVisible()
+})

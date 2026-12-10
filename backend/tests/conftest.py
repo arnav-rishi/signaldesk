@@ -41,6 +41,7 @@ def _no_llm(monkeypatch):
     """Unit tests never touch a real provider, even when backend/.env holds a real key."""
     monkeypatch.setenv("LLM_API_KEY", "")
     monkeypatch.setenv("LLM_MAX_RPM", "0")
+    monkeypatch.setenv("GNANI_API_KEY", "")  # tests never spend voice credits
     set_llm(None)
     from app.config import get_settings
 

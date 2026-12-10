@@ -287,3 +287,32 @@ def test_companies_prefer_live_nse_quotes_and_say_so(client, monkeypatch) -> Non
     assert "Yahoo" in rows["TCS"]["price_source"]  # no live quote for TCS: honest fallback label
     p = client.get("/companies/HDFCBANK/prices").json()["data"]
     assert p["live"]["price"] == 854.0 and p["live"]["as_of"].startswith("2026-12-10")
+
+
+def test_speech_endpoint_speaks_only_the_stored_explanation(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The public URL takes a ticker and a language, never text, so it cannot be used to spend voice credits."""
+    from app.explain import tts
+
+    client.post("/analysis/rerun", json={"ticker": "HDFCBANK"})
+    spoken: list[tuple[str, str]] = []
+    monkeypatch.setattr(tts, "synthesize", lambda text, lang: spoken.append((text, lang)) or b"\xff\xf3AUDIO")
+    r = client.get("/companies/HDFCBANK/speech?lang=hi")
+    assert r.status_code == 200 and r.headers["content-type"] == "audio/mpeg" and r.content == b"\xff\xf3AUDIO"
+    assert spoken[0][1] == "hi" and "निवेश सलाह" in spoken[0][0]  # explanation + Hindi disclaimer
+    assert client.get("/companies/HDFCBANK/speech?text=hello").status_code == 200  # unknown params are ignored
+    assert spoken[-1][0] != "hello"
+    assert client.get("/companies/HDFCBANK/speech?lang=fr").status_code == 422
+    assert client.get("/companies/NOPE/speech").status_code == 404
+
+
+def test_speech_endpoint_degrades_to_503_so_the_ui_can_use_the_browser_voice(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from app.explain import tts
+
+    client.post("/analysis/rerun", json={"ticker": "HDFCBANK"})
+
+    def fail(text, lang):  # type: ignore[no-untyped-def]
+        raise tts.TTSUnavailable("credits used up")
+
+    monkeypatch.setattr(tts, "synthesize", fail)
+    r = client.get("/companies/HDFCBANK/speech?lang=en")
+    assert r.status_code == 503 and "credits" not in r.text

@@ -19,6 +19,7 @@ from app.api.deps import wrap
 from app.api.security import SecurityMiddleware
 from app.api.views import EvidenceView, evidence_view, integrity_view
 from app.config import DEFAULT_TICKER, TICKERS, get_settings
+from app.explain import tts
 from app.explain.glossary import GLOSSARY
 from app.forecast.baseline import get_calibration
 from app.ingest import nse_mcp
@@ -61,18 +62,33 @@ async def lifespan(_: FastAPI):  # type: ignore[no-untyped-def]
 
 
 def _refresh_in_background() -> None:
-    """Refresh from LIVE sources after boot; the snapshot (if installed) keeps serving meanwhile.
-    Set REFRESH_ON_BOOT=0 to skip the refresh when a snapshot is present (saves LLM spend on frequent restarts)."""
+    """After boot: refresh from LIVE sources (the snapshot, if installed, keeps serving meanwhile), then pre-generate the
+    Gnani voice for every stock so playback is instant. REFRESH_ON_BOOT=0 skips the refresh when a snapshot is present."""
     time.sleep(int(os.getenv("SEED_DELAY_S", "20")))  # let the port open and /health pass first
     try:
         with session_scope() as s:
             have_data = bool(repo.latest_forecasts(s))
-        if have_data and os.getenv("REFRESH_ON_BOOT", "1") != "1":
-            return
-        log.info("refreshing from live sources")
-        runner.analyse_all(kind="seed", workers=int(os.getenv("SEED_WORKERS", "2")))
+        if not have_data or os.getenv("REFRESH_ON_BOOT", "1") == "1":
+            log.info("refreshing from live sources")
+            runner.analyse_all(kind="seed", workers=int(os.getenv("SEED_WORKERS", "2")))
     except Exception:  # noqa: BLE001
         log.exception("background refresh failed; the snapshot keeps serving")
+    _warm_voice()
+
+
+def _warm_voice() -> None:
+    if not tts.available() or os.getenv("TTS_WARM_ON_BOOT", "1") != "1":
+        return
+    try:
+        with session_scope() as s:
+            forecasts = repo.latest_forecasts(s)
+        for f in forecasts.values():
+            for lang, text in (("en", f.explain_en), ("hi", f.explain_hi)):
+                if text:
+                    tts.synthesize(tts.speech_text(text, lang), lang)  # cached; a no-op on a warm disk
+        log.info("voice pre-generated for %d stocks", len(forecasts))
+    except Exception:  # noqa: BLE001 - voice is a nicety; never let it affect the app
+        log.warning("voice pre-generation stopped early", exc_info=True)
 
 
 app = FastAPI(
@@ -141,6 +157,24 @@ def forecast(ticker: str) -> Envelope[Forecast]:
     if not f:
         raise HTTPException(503, "The first analysis is still running. Try again shortly.")
     return wrap(f, f.run_id)
+
+
+@app.get("/companies/{ticker}/speech")
+def speech(ticker: str, lang: str = Query("en", pattern="^(en|hi)$")) -> Response:
+    """Spoken version of the stored plain-language explanation (Gnani.ai voice). Never speaks caller-supplied text."""
+    t = _ticker(ticker)
+    with session_scope() as s:
+        f = repo.latest_forecast(s, t)
+    if not f:
+        raise HTTPException(503, "The first analysis is still running. Try again shortly.")
+    explanation = f.explain_hi if lang == "hi" else f.explain_en
+    try:
+        audio = tts.synthesize(tts.speech_text(explanation, lang), lang)
+    except tts.TTSUnavailable:
+        raise HTTPException(503, "The voice service is not available right now.") from None
+    return Response(
+        audio, media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=3600", "X-Voice": "Gnani.ai"}
+    )
 
 
 @app.get("/companies/{ticker}/prices", response_model=Envelope[PriceSeries])

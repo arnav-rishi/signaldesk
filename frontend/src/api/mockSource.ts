@@ -23,6 +23,7 @@ export const mockSource: DataSource = {
   getRuns: () => ok(M.runs),
   getPresets: () => ok(M.presets),
   getGlossary: () => ok(M.glossary),
+  speechUrl: () => '',
   fetchPresetFile: () => Promise.resolve(new File(['mock'], 'poisoned_broker_note.pdf', { type: 'application/pdf' })),
   addFeedItem: (f) => ok<FeedItem>({ ...M.runs, data: { item_id: 'Fmock', doc_id: 'Dmock', created_at: new Date().toISOString(), type: f.type, source_name: f.source_name, source_url: f.source_url, text: '' } }),
   async rerun(ticker, itemId, onEvent) {

@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     llm_max_rpm: int = 0  # 0 = unlimited. Set ~10 for free tiers (e.g. Gemini) so calls are paced, not rejected
     llm_price_in_per_m: float = 0.10
     llm_price_out_per_m: float = 0.50
+    # Gnani.ai Vachana text-to-speech (sponsor). Optional: without a key the app uses the browser's own voice.
+    gnani_api_key: str = ""
+    gnani_model: str = "timbre-v3.0"
+    gnani_voice: str = "Shivani"
+    tts_cache_dir: str = str(BACKEND_DIR / "data" / "tts_cache")
     llm_cache_dir: str = str(BACKEND_DIR / "data" / "llm_cache")
 
     # Risk limits (CLAUDE.md rule 4). Enforced only in app/risk, never by an LLM.

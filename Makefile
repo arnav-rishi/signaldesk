@@ -2,7 +2,7 @@
 PY ?= python
 NPM ?= npm
 
-.PHONY: help dev dev-api dev-web test lint types seed snapshot analyse demo-cache e2e build
+.PHONY: help dev dev-api dev-web test lint types seed snapshot tts-warm analyse demo-cache e2e build
 
 help:
 	@echo "make dev | test | lint | types | seed | demo-cache | e2e | build"
@@ -33,6 +33,9 @@ seed:  ## Fetch live data and analyse all 10 stocks (needs LLM_API_KEY for debat
 
 snapshot:  ## Freeze the current database as the boot snapshot (fixtures/seed.db) after a clean `make seed`
 	cd backend && $(PY) -m app.cli snapshot
+
+tts-warm:  ## Pre-generate the Gnani voice for every stock (EN + HI) so judge playback is instant
+	cd backend && $(PY) -m app.cli tts-warm
 
 demo-cache:  ## Pre-warm the LLM cache with the three Judge Console presets
 	cd backend && $(PY) -m app.cli demo-cache

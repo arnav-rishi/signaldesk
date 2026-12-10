@@ -80,6 +80,18 @@ def main() -> None:
                     f"{t:<11} prior {f.prior_p:.0%} -> {f.posterior_p:.0%} [{f.interval_low:.0%}-{f.interval_high:.0%}] "
                     f"{f.verified_claims} claims, {len(f.shifts)} shifts, llm={f.llm_available}"
                 )
+    elif cmd == "tts-warm":
+        from app.explain import tts
+
+        with session_scope() as s:
+            fcs = repo.latest_forecasts(s)
+        for t, f in fcs.items():
+            for lang, text in (("en", f.explain_en), ("hi", f.explain_hi)):
+                try:
+                    n = len(tts.synthesize(tts.speech_text(text, lang), lang))
+                    print(f"{t:<11} {lang} {n // 1024} KB")
+                except tts.TTSUnavailable as exc:
+                    print(f"{t:<11} {lang} skipped: {exc}")
     elif cmd == "snapshot":
         from app.store.snapshot import write_snapshot
 

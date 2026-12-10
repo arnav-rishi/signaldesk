@@ -35,6 +35,9 @@ Pydantic validation on every input, 1 MB body cap (413), per-IP rate limit (429)
 (`nosniff`, `DENY` framing, CSP, HSTS, referrer policy), masked errors (provider errors are logged server-side only and never returned),
 no brokerage code anywhere, no secrets in the repo (`backend/.env` is git-ignored; `backend/.env.example` is the template).
 
+## Voice (Gnani.ai) hardening
+The key is server-side only. `GET /companies/{ticker}/speech` accepts a ticker and a language, never text, and speaks only the stored explanation plus the disclaimer, so a public URL cannot be used to spend credits. Audio is cached by content hash, requests are serialised (one at a time, as the provider requires), provider errors are logged server-side and never returned, and any failure falls back to the browser voice.
+
 ## Scraping conduct
 Honest User-Agent, per-host throttling, no cookie priming, no browser spoofing, no attempt to defeat bot protection.
 

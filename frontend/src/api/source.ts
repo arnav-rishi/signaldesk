@@ -18,6 +18,7 @@ export interface DataSource {
   getRuns(): Promise<Envelope<RunSummary[]>>
   getPresets(): Promise<Envelope<PresetOut[]>>
   getGlossary(): Promise<Envelope<Glossary>>
+  speechUrl(ticker: string, lang: 'en' | 'hi'): string
   fetchPresetFile(url: string): Promise<File>
   addFeedItem(form: FeedForm): Promise<Envelope<FeedItem>>
   rerun(ticker: string, itemId: string | null, onEvent: (e: RerunEvent) => void, signal?: AbortSignal): Promise<void>
@@ -93,6 +94,7 @@ export const liveSource: DataSource = {
   getRuns: () => get<RunSummary[]>('/runs'),
   getPresets: () => get<PresetOut[]>('/presets'),
   getGlossary: () => get<Glossary>('/glossary'),
+  speechUrl: (t, lang) => `${BASE}/companies/${t}/speech?lang=${lang}`,
   async fetchPresetFile(url) {
     const res = await fetch(BASE + url)
     if (!res.ok) throw new ApiError(res.status, 'Could not load the preset file.')

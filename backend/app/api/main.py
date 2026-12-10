@@ -120,6 +120,11 @@ def health() -> dict:
     return {"status": "ok"}
 
 
+@app.head("/health", include_in_schema=False)  # uptime monitors (e.g. UptimeRobot free) probe with HEAD
+def health_head() -> None:
+    return None
+
+
 @app.get("/companies", response_model=Envelope[list[Company]])
 def companies() -> Envelope[list[Company]]:
     try:

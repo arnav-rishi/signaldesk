@@ -206,6 +206,11 @@ def test_security_headers_and_cors_allow_list(client) -> None:  # type: ignore[n
     assert "access-control-allow-origin" not in evil.headers
 
 
+def test_health_answers_head_for_uptime_monitors(client) -> None:  # type: ignore[no-untyped-def]
+    assert client.head("/health").status_code == 200
+    assert client.get("/health").json() == {"status": "ok"}
+
+
 def test_runs_history_records_reruns(client) -> None:  # type: ignore[no-untyped-def]
     item = add(client, "fake")
     client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": item["item_id"]})

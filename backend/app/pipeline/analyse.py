@@ -141,5 +141,6 @@ def forecast_step(
         f.change_mind = guardrail.clean_list(j.change_mind, fallback)
     name = TICKERS[ticker]["name"]
     f.explain_en, f.explain_hi, _ = summary.explain(name, f, f.thesis, f.why_work + f.why_fail)
+    summary.translate_hi(f, led.claims)
     repo.save_forecast(s, f, res.debate)
     return f, res.debate

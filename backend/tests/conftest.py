@@ -47,3 +47,11 @@ def _no_llm(monkeypatch):
     get_settings.cache_clear()
     yield
     set_llm(None)
+
+
+@pytest.fixture(autouse=True)
+def _offline_quotes(monkeypatch):
+    """Tests never call NSE's MCP; individual tests patch live_quotes when they need quotes."""
+    from app.ingest import nse_mcp
+
+    monkeypatch.setattr(nse_mcp, "live_quotes", lambda force=False: {})

@@ -40,7 +40,7 @@ export function RunDiffCard({ diff }: { diff: RunDiff }) {
   const moved = Math.abs(diff.delta_pts) >= 0.05
   return (
     <Card className="fade-in" aria-label={t.judge.diff}>
-      <SectionLabel n="02">{t.judge.diff}</SectionLabel>
+      <SectionLabel n="03">{t.judge.diff}</SectionLabel>
       <div className="mt-4 grid items-center gap-4 sm:grid-cols-[1fr_auto_1fr_auto]">
         <div><p className="text-xs uppercase tracking-wider text-muted">{t.judge.before}</p><p className="mono font-heading text-4xl font-semibold">{pct(diff.prior_p)}</p></div>
         <ArrowRight className="hidden h-6 w-6 text-muted sm:block" aria-hidden="true" />
@@ -95,3 +95,28 @@ export function RunHistory({ runs }: { runs: RunSummary[] }) {
   )
 }
 
+
+
+/** Overall progress for a rerun: appears the instant the button is pressed, so there is never a blank wait. */
+export function RunProgress({ steps, phase, elapsed }: { steps: StepState; phase: 'uploading' | 'running' | 'done'; elapsed: number }) {
+  const t = useT()
+  const done = STEPS.filter((s) => steps[s]?.status === 'done').length
+  const active = STEPS.find((s) => steps[s]?.status === 'running')
+  const pctDone = phase === 'done' ? 100 : phase === 'uploading' ? 4 : Math.round(((done + (active ? 0.5 : 0)) / STEPS.length) * 92 + 6)
+  const label = phase === 'done' ? t.judge.progress.done : phase === 'uploading' ? t.judge.progress.uploading : `${t.judge.progress.step}: ${t.judge.steps[active ?? STEPS[Math.min(done, STEPS.length - 1)] ?? 'ingest']}`
+  return (
+    <div className="rounded-xl border border-line bg-surface p-4" data-testid="run-progress">
+      <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+        <span className="flex items-center gap-2 font-medium">
+          {phase === 'done' ? <CheckCircle2 className="h-4 w-4 text-up" aria-hidden="true" /> : <Loader2 className="h-4 w-4 animate-spin text-info" aria-hidden="true" />}
+          {label}
+        </span>
+        <span className="mono text-xs text-muted">{pctDone}% · {elapsed}s {t.judge.progress.elapsed}</span>
+      </div>
+      <div role="progressbar" aria-label={t.judge.stepper} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pctDone} className="h-3 overflow-hidden rounded-full bg-raised">
+        <div className={`h-3 rounded-full bg-up transition-[width] duration-500 ${phase === 'done' ? '' : 'animate-pulse'}`} style={{ width: `${pctDone}%` }} />
+      </div>
+      {phase !== 'done' && <p className="mt-2 text-xs text-muted">{t.judge.progress.hint}</p>}
+    </div>
+  )
+}

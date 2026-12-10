@@ -2,8 +2,9 @@ import { Play, Upload } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getSource } from '../api/source'
 import { EvidenceScope } from '../components/Evidence'
-import { PipelineStepper, RunDiffCard, RunHistory, type StepState } from '../components/Pipeline'
+import { PipelineStepper, RunDiffCard, RunHistory, RunProgress, type StepState } from '../components/Pipeline'
 import { Card, ErrorState, Note, SectionLabel } from '../components/ui'
+import { takePending } from '../help/pending'
 import { useApp } from '../hooks/app'
 import { useAsync } from '../hooks/useAsync'
 import { useT } from '../i18n'
@@ -20,6 +21,10 @@ export default function JudgeConsole() {
   const [steps, setSteps] = useState<StepState>({})
   const [diff, setDiff] = useState<RunDiff | null>(null)
   const [running, setRunning] = useState(false)
+  const [phase, setPhase] = useState<'uploading' | 'running' | 'done'>('uploading')
+  const [elapsed, setElapsed] = useState(0)
+  const progressRef = useRef<HTMLDivElement>(null)
+  const resultRef = useRef<HTMLDivElement>(null)
   const [error, setError] = useState<string | null>(null)
   const abort = useRef<AbortController | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -27,21 +32,26 @@ export default function JudgeConsole() {
   useEffect(() => () => abort.current?.abort(), [])
 
   const run = useCallback(async (f: FeedForm) => {
-    setRunning(true); setError(null); setSteps({}); setDiff(null)
+    setRunning(true); setError(null); setSteps({}); setDiff(null); setPhase('uploading'); setElapsed(0)
+    const t0 = Date.now()
+    const tick = setInterval(() => setElapsed(Math.round((Date.now() - t0) / 1000)), 500)
+    requestAnimationFrame(() => progressRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }))
     abort.current?.abort()
     abort.current = new AbortController()
     try {
       const src = await getSource()
       const item = (await src.addFeedItem({ ...f, ticker: f.ticker || '' })).data
+      setPhase('running')
       await src.rerun(ticker, item.item_id, (e) => {
         if (e.event === 'step') setSteps((s) => ({ ...s, [e.step]: e }))
         else if (e.event === 'diff') setDiff(e.payload)
         else setError(e.detail)
       }, abort.current.signal)
-      bump(); reloadRuns()
+      setPhase('done'); bump(); reloadRuns()
+      requestAnimationFrame(() => resultRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }))
     } catch (e) {
       if ((e as Error).name !== 'AbortError') setError(e instanceof Error ? e.message : 'Error')
-    } finally { setRunning(false) }
+    } finally { clearInterval(tick); setRunning(false) }
   }, [ticker, bump, reloadRuns])
 
   const applyPreset = async (p: PresetOut) => {
@@ -52,6 +62,17 @@ export default function JudgeConsole() {
     setForm(next)
     void run(next)
   }
+
+  useEffect(() => {
+    if (!presets) return
+    const start = (key: string) => { const p = presets.find((x) => x.key === key); if (p) void applyPreset(p) }
+    const pending = takePending('preset:')
+    if (pending) start(pending)
+    const on = (e: Event) => start((e as CustomEvent<string>).detail)
+    window.addEventListener('sd:preset', on)
+    return () => window.removeEventListener('sd:preset', on)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presets])
 
   const set = <K extends keyof FeedForm>(k: K, v: FeedForm[K]) => setForm((f) => ({ ...f, [k]: v }))
   const input = 'mt-1 w-full rounded-xl border border-line bg-raised px-3 py-2 text-sm'
@@ -98,13 +119,18 @@ export default function JudgeConsole() {
             </form>
           </Card>
           {(running || Object.keys(steps).length > 0) && (
-            <Card><SectionLabel n="02">{t.judge.stepper}</SectionLabel><div className="mt-4"><PipelineStepper steps={steps} running={running} /></div></Card>
+            <div ref={progressRef} className="scroll-mt-24">
+              <Card>
+                <SectionLabel n="02">{t.judge.stepper}</SectionLabel>
+                <div className="mt-4 space-y-4"><RunProgress steps={steps} phase={phase} elapsed={elapsed} /><PipelineStepper steps={steps} running={running} /></div>
+              </Card>
+            </div>
           )}
           {error && <ErrorState message={error} />}
-          {diff && <RunDiffCard diff={diff} />}
+          <div ref={resultRef} className="scroll-mt-24">{diff && <RunDiffCard diff={diff} />}</div>
         </div>
         <aside aria-label={t.judge.history}>
-          <Card><SectionLabel n="03">{t.judge.history}</SectionLabel><div className="mt-4"><RunHistory runs={runs ?? []} /></div></Card>
+          <Card><SectionLabel n="04">{t.judge.history}</SectionLabel><div className="mt-4"><RunHistory runs={runs ?? []} /></div></Card>
         </aside>
       </div>
     </EvidenceScope>

@@ -118,3 +118,20 @@ describe('SSE client', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('RunProgress', () => {
+  it('shows a labelled progress bar from the first second, advances with steps, and ends at 100%', async () => {
+    const { RunProgress } = await import('../components/Pipeline')
+    const { rerender } = render(<RunProgress steps={{}} phase="uploading" elapsed={1} />)
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '4')
+    expect(screen.getByText(/Uploading and checking the item/)).toBeInTheDocument()
+    rerender(<RunProgress steps={{ ingest: { event: 'step', step: 'ingest', status: 'done', ms: 5, detail: '' }, scan: { event: 'step', step: 'scan', status: 'running', ms: 0, detail: '' } }} phase="running" elapsed={7} />)
+    const mid = Number(screen.getByRole('progressbar').getAttribute('aria-valuenow'))
+    expect(mid).toBeGreaterThan(4)
+    expect(mid).toBeLessThan(100)
+    expect(screen.getByText(/Now: Scan/)).toBeInTheDocument()
+    expect(screen.getByText(/7s elapsed/)).toBeInTheDocument()
+    rerender(<RunProgress steps={{}} phase="done" elapsed={20} />)
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
+  })
+})

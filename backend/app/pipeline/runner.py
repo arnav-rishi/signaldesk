@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from app.config import TICKERS
 from app.ingest.prices import get_prices
-from app.llm import current_stats, get_llm, reset_stats
+from app.llm import get_llm, mark, since
 from app.pipeline import analyse, collect, portfolio
 from app.schemas import Forecast, RunDiff, RunReason
 from app.store import repo
@@ -21,7 +21,8 @@ from app.store.db import session_scope
 
 log = logging.getLogger(__name__)
 STEPS = ("ingest", "scan", "verify", "debate", "update", "risk")
-_run_lock = threading.Lock()  # one analysis at a time keeps the shared LLM stats and the DB writes simple
+_run_lock = threading.Lock()  # serialises judge reruns only
+_seed_lock = threading.Lock()  # one background refresh at a time; never blocks a rerun
 EXPLAIN = {
     "INJECTION_HIDDEN_TEXT": "Hidden text (tiny, white or off-page) was found",
     "INJECTION_INSTRUCTION": "Text tried to give instructions to the AI",
@@ -39,6 +40,7 @@ EXPLAIN = {
     "NO_CORROBORATION": "No Tier 1 source and fewer than two independent trusted sources",
     "NON_INDEPENDENT_SOURCES": "Sources are copies of each other, not independent",
     "LOOKALIKE_DOMAIN": "Web address imitates an official domain",
+    "OFF_TOPIC": "Not about any covered company or market topic",
 }
 
 
@@ -107,11 +109,25 @@ def analyse_ticker(
         f = box["fc"]
         return f"{f.prior_p:.0%} prior to {f.posterior_p:.0%} posterior"
 
+    def unchanged() -> str | None:
+        """A judge item that cannot enter the evidence (quarantined, sanitised, pending) must leave the forecast EXACTLY as it
+        was. Re-running a stochastic LLM debate could only add noise, so we keep the existing forecast and debate."""
+        gate = box["res"].get(item_doc_id) if item_doc_id else None
+        if gate is None or (gate.decision == "accepted" and gate.eligible):
+            return None
+        with session_scope() as s:
+            f, d = repo.latest_forecast(s, ticker), repo.latest_debate(s, ticker)
+        if f is None or d is None:
+            return None
+        box["fc"], box["debate"] = f, d
+        return f"{gate.decision}: no new evidence, forecast unchanged ({f.posterior_p:.0%})"
+
     timer.step("ingest", ingest)
     timer.step("scan", scan)
     timer.step("verify", verify)
-    timer.step("debate", debate)
-    timer.step("update", update)
+    skip = unchanged()
+    timer.step("debate", (lambda: "skipped: " + skip) if skip else debate)
+    timer.step("update", (lambda: skip) if skip else update)
     return box["fc"], box["debate"], box["docs"], box["res"], box["led"]
 
 
@@ -130,9 +146,9 @@ def _risk(timer: Timer | None = None) -> tuple[list[str], dict[str, float]]:
 
 def analyse_all(kind: str = "seed", workers: int = 4, refresh: bool = True) -> str:
     """One command: forecast, debate, portfolio and explanation for all 10 stocks."""
-    with _run_lock:
+    with _seed_lock:
         run_id = new_run_id()
-        reset_stats()
+        m0 = mark()
         t0 = time.perf_counter()
         try:
             get_prices("5y", force=True)  # live prices for sizing, not the boot snapshot
@@ -150,7 +166,7 @@ def analyse_all(kind: str = "seed", workers: int = 4, refresh: bool = True) -> s
                 f: Forecast = fut.result()[0]
                 log.info("%s: prior %.0f%% -> %.0f%%", t, f.prior_p * 100, f.posterior_p * 100)
         notes, _ = _risk()
-        st = current_stats()
+        calls, hits, cost = since(m0)
         with session_scope() as s:
             repo.save_run(
                 s,
@@ -159,9 +175,9 @@ def analyse_all(kind: str = "seed", workers: int = 4, refresh: bool = True) -> s
                 kind,
                 {
                     "seconds": round(time.perf_counter() - t0, 1),
-                    "llm_calls": st.calls,
-                    "cache_hits": st.cache_hits,
-                    "est_cost": round(st.cost, 4),
+                    "llm_calls": calls,
+                    "cache_hits": hits,
+                    "est_cost": round(cost, 4),
                     "notes": notes,
                 },
             )
@@ -186,7 +202,7 @@ def rerun(ticker: str, item_id: str | None, doc_id: str | None, refresh: bool = 
         try:
             with _run_lock:
                 run_id = new_run_id()
-                reset_stats()
+                m0 = mark()
                 with session_scope() as s:
                     before = repo.latest_forecast(s, ticker)
                     old_w = {p.ticker: p.weight for p in portfolio.current_portfolio(s).positions}
@@ -224,7 +240,7 @@ def rerun(ticker: str, item_id: str | None, doc_id: str | None, refresh: bool = 
                         + effect
                     )
                 prior = before.posterior_p if before else f.prior_p
-                st = current_stats()
+                calls, hits, cost = since(m0)
                 diff = RunDiff(
                     run_id=run_id,
                     ticker=ticker,
@@ -237,7 +253,7 @@ def rerun(ticker: str, item_id: str | None, doc_id: str | None, refresh: bool = 
                     failed_checks=failed,
                     portfolio_effect=effect,
                     log_lines=(gate.log_lines if gate else [])
-                    + [f"LLM calls {st.calls}, cache hits {st.cache_hits}, est. cost ${st.cost:.4f}"],
+                    + [f"LLM calls {calls}, cache hits {hits}, est. cost ${cost:.4f}"],
                     step_timings=timer.ms,
                     item_id=item_id,
                     doc_id=doc_id,

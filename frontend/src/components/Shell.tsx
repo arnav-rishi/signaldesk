@@ -5,6 +5,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { useApp } from '../hooks/app'
 import { useAsync } from '../hooks/useAsync'
 import { useT } from '../i18n'
+import { HelpBot } from './HelpBot'
 import { Loading, StatusPill, timeAgo } from './ui'
 import { CloudOff, Radio } from 'lucide-react'
 
@@ -103,6 +104,8 @@ export function Shell() {
           <Outlet />
         </Suspense>
       </main>
+
+      <HelpBot />
 
       <footer className="border-t border-line px-4 pb-24 pt-6 text-center text-xs text-muted md:px-8 md:pb-8">
         <p>{lang === 'hi' ? disclaimer.hi : disclaimer.en}</p>

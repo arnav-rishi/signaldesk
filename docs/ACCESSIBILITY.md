@@ -14,4 +14,6 @@ What is implemented
 - `prefers-reduced-motion` disables animation. Layout works from 390 px to 1440 px.
 - Hindi toggle swaps the headline, thesis/explanation and disclaimer; "Listen" uses the browser's `speechSynthesis` with an `hi-IN` or `en-IN` voice and tells the user when none is installed.
 
+- The Sigi help panel is a labelled dialog with a live-region log, a labelled input, Escape to close and keyboard-reachable actions; the mascot is decorative (`aria-hidden`). It is covered by the same axe run on every page.
+
 Not yet done: a manual screen-reader pass (NVDA/VoiceOver) and a native-speaker review of the Hindi copy.

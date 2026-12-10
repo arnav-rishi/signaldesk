@@ -21,6 +21,7 @@ from app.api.views import EvidenceView, evidence_view, integrity_view
 from app.config import DEFAULT_TICKER, TICKERS, get_settings
 from app.explain.glossary import GLOSSARY
 from app.forecast.baseline import get_calibration
+from app.ingest import nse_mcp
 from app.ingest.prices import latest_quotes
 from app.ingest.uploads import parse_upload
 from app.pipeline import collect, portfolio, runner
@@ -34,7 +35,9 @@ from app.schemas import (
     FeedItemIn,
     Forecast,
     IntegrityReport,
+    LiveQuote,
     Portfolio,
+    PriceSeries,
     RunDiff,
     RunSummary,
     TradeCheck,
@@ -107,17 +110,27 @@ def companies() -> Envelope[list[Company]]:
         q, fb, _ = latest_quotes()
     except Exception:  # noqa: BLE001
         q, fb = {}, False
-    rows = [
-        Company(
-            ticker=t,
-            name=v["name"],
-            sector=v["sector"],
-            last_price=round(q[t][0], 2) if t in q else None,
-            change_pct=round(q[t][1], 2) if t in q else None,
+    live = nse_mcp.live_quotes()
+    rows = []
+    for t, v in TICKERS.items():
+        price: float | None = None
+        chg: float | None = None
+        src = ""
+        if t in live:
+            price, chg, src = live[t].price, live[t].change_pct, nse_mcp.SOURCE
+        elif t in q:
+            price, chg, src = q[t][0], q[t][1], "Yahoo Finance (last close)"
+        rows.append(
+            Company(
+                ticker=t,
+                name=v["name"],
+                sector=v["sector"],
+                last_price=round(price, 2) if price is not None else None,
+                change_pct=round(chg, 2) if chg is not None else None,
+                price_source=src,
+            )
         )
-        for t, v in TICKERS.items()
-    ]
-    return wrap(rows, is_fallback=fb)
+    return wrap(rows, is_fallback=fb and not live)
 
 
 @app.get("/companies/{ticker}/forecast", response_model=Envelope[Forecast])
@@ -130,24 +143,34 @@ def forecast(ticker: str) -> Envelope[Forecast]:
     return wrap(f, f.run_id)
 
 
-@app.get("/companies/{ticker}/prices")
-def prices(ticker: str, days: int = Query(30, ge=5, le=260)) -> Envelope[dict]:
+@app.get("/companies/{ticker}/prices", response_model=Envelope[PriceSeries])
+def prices(ticker: str, days: int = Query(30, ge=5, le=260)) -> Envelope[PriceSeries]:
     from app.ingest.prices import get_prices
 
     t = _ticker(ticker)
     d = get_prices("5y", fast=True)
     c = d.close[[t, "NIFTY"]].dropna().tail(days)
-    base = c.iloc[0]
-    rebased = (c / base * 100).round(2)
+    stock, nifty, dates = c[t].tolist(), c["NIFTY"].tolist(), [x.strftime("%Y-%m-%d") for x in c.index]
+    quote = nse_mcp.live_quotes()
+    live = None
+    if t in quote:
+        q = quote[t]
+        live = LiveQuote(price=q.price, change_pct=q.change_pct, as_of=q.as_of, source=nse_mcp.SOURCE)
+        today = q.as_of[:10]
+        if today and today > dates[-1] and "NIFTY" in quote:  # extend the chart with today's live point
+            dates.append(today)
+            stock.append(q.price)
+            nifty.append(quote["NIFTY"].price)
+    base_s, base_n = stock[0], nifty[0]
     return wrap(
-        {
-            "dates": [x.strftime("%Y-%m-%d") for x in c.index],
-            "stock": rebased[t].tolist(),
-            "nifty": rebased["NIFTY"].tolist(),
-            "last_price": round(float(c[t].iloc[-1]), 2),
-        },
-        is_fallback=d.is_fallback,
-        data_as_of=d.as_of.to_pydatetime(),
+        PriceSeries(
+            dates=dates,
+            stock=[round(x / base_s * 100, 2) for x in stock],
+            nifty=[round(x / base_n * 100, 2) for x in nifty],
+            last_price=round(stock[-1], 2),
+            live=live,
+        ),
+        is_fallback=d.is_fallback and not live,
     )
 
 

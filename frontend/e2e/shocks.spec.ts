@@ -41,3 +41,14 @@ test('a rate hike pasted with no URL is only Pending verification (type field ca
   await expect(diff).toBeVisible({ timeout: 90_000 })
   await expect(diff.getByText(/pending verification/i).first()).toBeVisible()
 })
+
+test('an off-topic document (welding-rod datasheet) is ignored, shows progress, and changes nothing', async ({ page }) => {
+  await page.goto('/judge')
+  await page.getByRole('textbox', { name: 'Text' }).fill('ZEDALLOY-550-2 low hydrogen welding electrode. Tensile strength 550 MPa, recommended current 90-130 A, rutile coating, store in a dry oven.')
+  await page.getByRole('button', { name: /add to feed and re-run/i }).click()
+  await expect(page.getByTestId('run-progress')).toBeVisible() // progress shows at once, never a blank screen
+  const diff = page.getByRole('region', { name: /before and after/i })
+  await expect(diff).toBeVisible({ timeout: 60_000 })
+  await expect(diff.getByText(/OFF_TOPIC/).first()).toBeVisible()
+  await expect(diff.getByText(/0\.0 pts/).first()).toBeVisible()
+})

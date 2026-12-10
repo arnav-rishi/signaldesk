@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.config import TICKERS, get_settings
 from app.forecast.baseline import get_baseline
+from app.ingest import nse_mcp
 from app.ingest.prices import get_prices
 from app.risk import manager as rm
 from app.schemas import Forecast, Portfolio, Position
@@ -47,6 +48,8 @@ def current_portfolio(s: Session, notes: list[str] | None = None) -> Portfolio:
     capital = get_settings().paper_capital
     rows = repo.get_positions(s)
     weights = {r.ticker: r.qty * prices[r.ticker] / capital for r in rows if r.ticker in prices}
+    live = nse_mcp.live_quotes()  # mark positions to NSE's live price when available (sizing/weights stay on closes)
+    mark = {t: (live[t].price if t in live else prices[t]) for t in prices}
     positions = [
         Position(
             ticker=r.ticker,
@@ -54,8 +57,8 @@ def current_portfolio(s: Session, notes: list[str] | None = None) -> Portfolio:
             qty=r.qty,
             weight=round(weights[r.ticker], 4),
             entry_price=round(r.entry_price, 2),
-            last_price=round(prices[r.ticker], 2),
-            pnl_pct=round((prices[r.ticker] / r.entry_price - 1) * 100, 2),
+            last_price=round(mark[r.ticker], 2),
+            pnl_pct=round((mark[r.ticker] / r.entry_price - 1) * 100, 2),
         )
         for r in rows
         if r.ticker in prices

@@ -26,6 +26,22 @@ class Company(Model):
     sector: str
     last_price: float | None = None
     change_pct: float | None = None
+    price_source: str = ""
+
+
+class LiveQuote(Model):
+    price: float
+    change_pct: float
+    as_of: str  # exchange timestamp, IST
+    source: str
+
+
+class PriceSeries(Model):
+    dates: list[str]
+    stock: list[float]
+    nifty: list[float]
+    last_price: float
+    live: LiveQuote | None = None
 
 
 class Chunk(Model):
@@ -114,6 +130,13 @@ class Forecast(Model):
     dropped_claims: list[str] = Field(default_factory=list)
     explain_en: str = ""
     explain_hi: str = ""
+    thesis_hi: str = ""
+    why_work_hi: list[str] = Field(default_factory=list)
+    why_fail_hi: list[str] = Field(default_factory=list)
+    change_mind_hi: list[str] = Field(default_factory=list)
+    facts_hi: dict[str, str] = Field(
+        default_factory=dict
+    )  # claim_id -> Hindi rendering of the key facts shown on the Desk
     llm_available: bool = True
 
 

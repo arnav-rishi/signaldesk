@@ -114,7 +114,10 @@ class DebateLLM(LLMClient):
         assert "<untrusted_evidence>" in user and "fact 1" not in system
         if step == "judge":
             return JudgeOut(
-                thesis="T.",
+                thesis="A three-sentence thesis built from the verified evidence.",
+                why_work=["w"],
+                why_fail=["f"],
+                change_mind=["c"],
                 accepted=[{"arg_id": "bull-o1", "reason": "ok"}, {"arg_id": "ghost", "reason": "x"}],  # type: ignore[list-item]
                 proposed_shifts=[{"claim_ids": ["D1-1"], "delta": 0.3, "reason": "r"}],
             )  # type: ignore[list-item]
@@ -141,3 +144,60 @@ def test_debate_without_llm_is_skipped() -> None:
     set_llm(None)
     res = g.run_debate("r1", "TCS", "Company: TCS", claims(), {})
     assert res.debate.verdict is None and res.debate.arguments == []
+
+
+class HiLLM(LLMClient):
+    def __init__(self, pack: summary.HiPack) -> None:
+        self.pack = pack
+
+    @property
+    def available(self) -> bool:  # type: ignore[override]
+        return True
+
+    def complete_json(self, step, system, user, schema, max_tokens=1500):  # type: ignore[no-untyped-def]
+        assert step == "translate_hi" and "<untrusted_notes>" in user and "untrusted" in system
+        return self.pack  # type: ignore[return-value]
+
+
+def _mk(i: int, tier: int, eligible: bool) -> Claim:
+    return Claim(
+        claim_id=f"D1-{i}",
+        fact=f"fact {i}",
+        tier=tier,
+        eligible=eligible,  # type: ignore[arg-type]
+        citation=Citation(doc_id="D1", start=0, end=1, quote="x"),
+    )
+
+
+def _claims() -> list[Claim]:
+    return [_mk(1, 1, True), _mk(2, 3, False), _mk(3, 2, False)]
+
+
+def test_hindi_translation_fills_fields_and_keeps_only_safe_matching_lists() -> None:
+    f = fc()
+    f.thesis, f.why_work, f.why_fail, f.change_mind = "T.", ["a", "b"], ["c"], ["d"]
+    pack = summary.HiPack(
+        thesis="निष्कर्ष।",
+        why_work=["क", "ख"],
+        why_fail=["ग", "अतिरिक्त"],  # why_fail has the wrong length -> discarded
+        change_mind=["आप इसे खरीदें"],  # blocked by the guardrail -> discarded
+        facts=[
+            summary.FactHi(claim_id="D1-1", text="तथ्य 1"),
+            summary.FactHi(claim_id="D1-2", text="not shown"),
+            summary.FactHi(claim_id="ZZ", text="x"),
+        ],
+    )
+    set_llm(HiLLM(pack))
+    summary.translate_hi(f, _claims())
+    assert f.thesis_hi == "निष्कर्ष।" and f.why_work_hi == ["क", "ख"]
+    assert f.why_fail_hi == [] and f.change_mind_hi == []
+    # D1-2 (Tier 3, not eligible) is not a key fact, D1-3 was not returned, "ZZ" is unknown: only D1-1 survives
+    assert f.facts_hi == {"D1-1": "तथ्य 1"}
+
+
+def test_hindi_translation_is_skipped_without_a_model() -> None:
+    f = fc()
+    f.thesis = "T."
+    set_llm(None)
+    summary.translate_hi(f, _claims())
+    assert f.thesis_hi == "" and f.facts_hi == {}

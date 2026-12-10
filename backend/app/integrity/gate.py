@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from app.ingest.tiers import host_of, lookalike_of
 from app.integrity import corroboration as co
-from app.integrity import rumour, scanner
+from app.integrity import relevance, rumour, scanner
 from app.integrity.classifier import classify
 from app.integrity.rumour import Post
 from app.schemas import IntegrityFlag, SourceDocument
@@ -135,6 +135,21 @@ def _decide(p: _Pre, in_hype_cluster: bool, pool: list[co.Candidate], tier1_pool
         res.decision, res.sanitised_text, res.tier = "sanitised", p.clean, 4
         res.log_lines.append(f"Ignored hidden instruction in document {d.doc_id}")
         res.note = "Injection neutralised; clean text kept as low-tier context. It cannot move the forecast."
+    if d.origin == "user" and not p.injected and not relevance.is_relevant(f"{d.title}\n{p.clean}"):
+        res.decision, res.codes = "quarantined", ["OFF_TOPIC"]
+        res.flags.append(
+            _flag(
+                d,
+                "OFF_TOPIC",
+                "corroboration",
+                None,
+                "quarantined",
+                f"Ignored document {d.doc_id}: not about any covered company or market topic",
+            )
+        )
+        res.log_lines.append(f"Ignored document {d.doc_id}: not about any covered company or market topic")
+        res.note = "Off-topic: not market evidence, so it was kept out of the ledger and the forecast."
+        return res
     codes = [(r.code, (r.start, r.end)) for r in p.rum]
     if in_hype_cluster and not any(c == "COORDINATED_HYPE" for c, _ in codes):
         codes.append(("COORDINATED_HYPE", (0, min(len(d.text), 200))))

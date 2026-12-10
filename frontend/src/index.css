@@ -38,3 +38,13 @@ mark.span-hit { @apply rounded bg-caution/30 px-0.5 text-ink; box-shadow: inset 
 
 /* keep absolutely-positioned visually-hidden text inside its scroll container (otherwise it widens the page) */
 [role='region'], .card { position: relative; }
+
+/* Sigi the mascot: gentle idle motion, disabled by the global prefers-reduced-motion rule above */
+@keyframes sigi-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes sigi-wave { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+@keyframes sigi-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes sigi-hi { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+.sigi { animation: sigi-bob 3s ease-in-out infinite; overflow: visible; }
+.sigi-wave { animation: sigi-wave 1.6s ease-in-out infinite; }
+.sigi-eyes { transform-box: fill-box; transform-origin: center; animation: sigi-blink 5s infinite; }
+.sigi-hand { transform-box: fill-box; transform-origin: 0 100%; animation: sigi-hi 1.2s ease-in-out infinite; }

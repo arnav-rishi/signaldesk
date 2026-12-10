@@ -116,7 +116,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/Envelope_dict_"
+         "$ref": "#/components/schemas/Envelope_PriceSeries_"
         }
        }
       }
@@ -954,6 +954,11 @@
        }
       ],
       "title": "Change Pct"
+     },
+     "price_source": {
+      "type": "string",
+      "title": "Price Source",
+      "default": ""
      }
     },
     "type": "object",
@@ -962,7 +967,8 @@
      "name",
      "sector",
      "last_price",
-     "change_pct"
+     "change_pct",
+     "price_source"
     ],
     "title": "Company"
    },
@@ -1196,6 +1202,32 @@
      "disclaimer_hi"
     ],
     "title": "Envelope[Portfolio]"
+   },
+   "Envelope_PriceSeries_": {
+    "properties": {
+     "data": {
+      "$ref": "#/components/schemas/PriceSeries"
+     },
+     "meta": {
+      "$ref": "#/components/schemas/RunMeta"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "disclaimer_hi": {
+      "type": "string",
+      "title": "Disclaimer Hi"
+     }
+    },
+    "type": "object",
+    "required": [
+     "data",
+     "meta",
+     "disclaimer",
+     "disclaimer_hi"
+    ],
+    "title": "Envelope[PriceSeries]"
    },
    "Envelope_RunDiff_": {
     "properties": {
@@ -1695,6 +1727,39 @@
       "title": "Explain Hi",
       "default": ""
      },
+     "thesis_hi": {
+      "type": "string",
+      "title": "Thesis Hi",
+      "default": ""
+     },
+     "why_work_hi": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Why Work Hi"
+     },
+     "why_fail_hi": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Why Fail Hi"
+     },
+     "change_mind_hi": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Change Mind Hi"
+     },
+     "facts_hi": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Facts Hi"
+     },
      "llm_available": {
       "type": "boolean",
       "title": "Llm Available",
@@ -1725,6 +1790,11 @@
      "dropped_claims",
      "explain_en",
      "explain_hi",
+     "thesis_hi",
+     "why_work_hi",
+     "why_fail_hi",
+     "change_mind_hi",
+     "facts_hi",
      "llm_available"
     ],
     "title": "Forecast"
@@ -1950,6 +2020,34 @@
     ],
     "title": "JudgeVerdict"
    },
+   "LiveQuote": {
+    "properties": {
+     "price": {
+      "type": "number",
+      "title": "Price"
+     },
+     "change_pct": {
+      "type": "number",
+      "title": "Change Pct"
+     },
+     "as_of": {
+      "type": "string",
+      "title": "As Of"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     }
+    },
+    "type": "object",
+    "required": [
+     "price",
+     "change_pct",
+     "as_of",
+     "source"
+    ],
+    "title": "LiveQuote"
+   },
    "PastForecast": {
     "properties": {
      "ticker": {
@@ -2125,6 +2223,54 @@
      "description"
     ],
     "title": "PresetOut"
+   },
+   "PriceSeries": {
+    "properties": {
+     "dates": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Dates"
+     },
+     "stock": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Stock"
+     },
+     "nifty": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Nifty"
+     },
+     "last_price": {
+      "type": "number",
+      "title": "Last Price"
+     },
+     "live": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LiveQuote"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "dates",
+     "stock",
+     "nifty",
+     "last_price",
+     "live"
+    ],
+    "title": "PriceSeries"
    },
    "RerunIn": {
     "properties": {

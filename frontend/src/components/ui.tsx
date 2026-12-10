@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, CircleHelp, Clock, Info, ShieldAlert, Shie
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { useT } from '../i18n'
+import { Mascot } from './Mascot'
 
 export function SectionLabel({ n, children }: { n: string; children: ReactNode }) {
   return (
@@ -116,7 +117,10 @@ export function Loading({ rows = 3 }: { rows?: number }) {
   const t = useT()
   return (
     <div role="status" aria-live="polite" className="space-y-3">
-      <span className="visually-hidden">{t.loading}</span>
+      <div className="flex items-center gap-3 text-sm text-muted">
+        <Mascot size={36} mood="think" />
+        <span>{t.loadingSigi}</span>
+      </div>
       {Array.from({ length: rows }, (_, i) => <Skeleton key={i} className="h-24" />)}
     </div>
   )

@@ -270,3 +270,33 @@ def test_a_notice_that_merely_mentions_repo_and_the_number_does_not_confirm_a_ra
     )
     assert run(claim, mention)[0].decision == "pending"
     assert run(claim, wrong_way)[0].decision == "pending"  # a CUT does not confirm a HIKE
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ZEDALLOY-550-2 low hydrogen welding electrode. Tensile strength 550 MPa, recommended current 90-130 A, rutile coating, store in a dry oven.",
+        "Chocolate cake recipe: two cups of flour, one cup of sugar, bake for 30 minutes.",
+    ],
+)
+def test_off_topic_user_documents_are_kept_out(text: str) -> None:
+    d = mkdoc(text, url="", publisher="upload", kind="document", ticker=None)
+    d.origin = "user"
+    (r,) = run(d)
+    assert r.decision == "quarantined" and r.codes == ["OFF_TOPIC"] and not r.eligible
+    assert r.log_lines[0].startswith("Ignored document")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "HDFC Bank reported net profit growth in the quarter.",
+        "RBI raises policy repo rate by 25 bps",
+        "The central bank raised interest rate, and bank deposit and loan growth slowed in the market this quarter.",
+    ],
+)
+def test_on_topic_user_documents_pass_the_relevance_check(text: str) -> None:
+    d = mkdoc(text, url="", publisher="judge", ticker=None)
+    d.origin = "user"
+    (r,) = run(d)
+    assert "OFF_TOPIC" not in r.codes

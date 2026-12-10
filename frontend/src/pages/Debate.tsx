@@ -108,9 +108,11 @@ export default function DebatePage() {
   const { ticker } = useApp()
   const { data, loading, error, reload } = useAsync((s) => s.getDebate('latest', ticker), [ticker])
   const t = useT()
+  const { lang } = useApp()
   return (
     <EvidenceScope>
       <h1 className="mb-5 font-heading text-3xl font-semibold">{t.nav.debate} <span className="mono text-muted">{ticker}</span></h1>
+      {lang === 'hi' && <div className="mb-4"><Note>{t.englishOnly}</Note></div>}
       {loading && !data ? <Loading rows={2} /> : error || !data ? <ErrorState message={error ?? ''} onRetry={reload} /> : <Body d={data} />}
     </EvidenceScope>
   )

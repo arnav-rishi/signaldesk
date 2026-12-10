@@ -67,6 +67,15 @@ def _pace(rpm: int, extra_wait: float = 0.0) -> None:
         time.sleep(start - now)
 
 
+def mark() -> tuple[int, int, float]:
+    """Counters now; pair with `since()` to measure one run even while another run is in progress."""
+    return _stats.calls, _stats.cache_hits, _stats.cost
+
+
+def since(m: tuple[int, int, float]) -> tuple[int, int, float]:
+    return _stats.calls - m[0], _stats.cache_hits - m[1], _stats.cost - m[2]
+
+
 def reset_stats() -> Stats:
     global _stats
     _stats = Stats()

@@ -462,6 +462,11 @@ export interface components {
             last_price: number | null;
             /** Change Pct */
             change_pct: number | null;
+            /**
+             * Price Source
+             * @default
+             */
+            price_source: string;
         };
         /** Debate */
         Debate: {
@@ -540,6 +545,15 @@ export interface components {
         /** Envelope[Portfolio] */
         Envelope_Portfolio_: {
             data: components["schemas"]["Portfolio"];
+            meta: components["schemas"]["RunMeta"];
+            /** Disclaimer */
+            disclaimer: string;
+            /** Disclaimer Hi */
+            disclaimer_hi: string;
+        };
+        /** Envelope[PriceSeries] */
+        Envelope_PriceSeries_: {
+            data: components["schemas"]["PriceSeries"];
             meta: components["schemas"]["RunMeta"];
             /** Disclaimer */
             disclaimer: string;
@@ -765,6 +779,21 @@ export interface components {
              */
             explain_hi: string;
             /**
+             * Thesis Hi
+             * @default
+             */
+            thesis_hi: string;
+            /** Why Work Hi */
+            why_work_hi: string[];
+            /** Why Fail Hi */
+            why_fail_hi: string[];
+            /** Change Mind Hi */
+            change_mind_hi: string[];
+            /** Facts Hi */
+            facts_hi: {
+                [key: string]: string;
+            };
+            /**
              * Llm Available
              * @default true
              */
@@ -860,6 +889,17 @@ export interface components {
             /** Final P */
             final_p: number;
         };
+        /** LiveQuote */
+        LiveQuote: {
+            /** Price */
+            price: number;
+            /** Change Pct */
+            change_pct: number;
+            /** As Of */
+            as_of: string;
+            /** Source */
+            source: string;
+        };
         /** PastForecast */
         PastForecast: {
             /** Ticker */
@@ -916,6 +956,18 @@ export interface components {
             item?: components["schemas"]["FeedItemIn"] | null;
             /** File Url */
             file_url?: string | null;
+        };
+        /** PriceSeries */
+        PriceSeries: {
+            /** Dates */
+            dates: string[];
+            /** Stock */
+            stock: number[];
+            /** Nifty */
+            nifty: number[];
+            /** Last Price */
+            last_price: number;
+            live: components["schemas"]["LiveQuote"] | null;
         };
         /** RerunIn */
         RerunIn: {
@@ -1279,7 +1331,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Envelope_dict_"];
+                    "application/json": components["schemas"]["Envelope_PriceSeries_"];
                 };
             };
             /** @description Validation Error */

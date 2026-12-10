@@ -241,3 +241,49 @@ def test_unverified_user_items_never_enter_the_debate_ledger(client, monkeypatch
     real_item = add(client, "real")
     client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": real_item["item_id"]})
     assert seen[-1] != base  # an accepted Tier-1 item DOES enter the ledger (rule-based extractor in tests)
+
+
+def test_a_judge_rerun_never_waits_for_the_background_refresh(client) -> None:  # type: ignore[no-untyped-def]
+    """Judges must not hang for minutes on a deployed server that is still refreshing from live sources."""
+    import time
+
+    from app.pipeline import runner
+
+    client.post("/analysis/rerun", json={"ticker": "HDFCBANK"})
+    item = add(client, "fake")
+    with runner._seed_lock:  # simulate analyse_all() running in the background
+        t0 = time.time()
+        ev = events(client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": item["item_id"]}))
+        assert ev[-1]["event"] == "diff" and time.time() - t0 < 20
+
+
+def test_unverified_item_keeps_the_forecast_and_debate_byte_for_byte(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Not 'probably identical': the debate is not re-run at all, so no model noise can move the number."""
+    import app.pipeline.analyse as an
+
+    client.post("/analysis/rerun", json={"ticker": "HDFCBANK"})
+    before = client.get("/companies/HDFCBANK/forecast").json()["data"]
+    calls: list[int] = []
+    monkeypatch.setattr(
+        an, "debate_step", lambda *a, **k: calls.append(1) or (_ for _ in ()).throw(AssertionError("debate re-ran"))
+    )
+    for preset in ("fake",):
+        item = add(client, preset)
+        p = events(client.post("/analysis/rerun", json={"ticker": "HDFCBANK", "item_id": item["item_id"]}))[-1][
+            "payload"
+        ]
+        assert p["gate_decision"] == "quarantined" and p["delta_pts"] == 0 and not calls
+    after = client.get("/companies/HDFCBANK/forecast").json()["data"]
+    assert after["run_id"] == before["run_id"] and after["posterior_p"] == before["posterior_p"]
+
+
+def test_companies_prefer_live_nse_quotes_and_say_so(client, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    from app.ingest import nse_mcp
+
+    live = nse_mcp.Live(854.0, -1.44, "2026-12-10 15:40:22", 866.5)
+    monkeypatch.setattr(nse_mcp, "live_quotes", lambda force=False: {"HDFCBANK": live})
+    rows = {c["ticker"]: c for c in client.get("/companies").json()["data"]}
+    assert rows["HDFCBANK"]["last_price"] == 854.0 and "NSE" in rows["HDFCBANK"]["price_source"]
+    assert "Yahoo" in rows["TCS"]["price_source"]  # no live quote for TCS: honest fallback label
+    p = client.get("/companies/HDFCBANK/prices").json()["data"]
+    assert p["live"]["price"] == 854.0 and p["live"]["as_of"].startswith("2026-12-10")

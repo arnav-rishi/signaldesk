@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { CircleDashed, ShieldCheck, TriangleAlert } from 'lucide-react'
 import clsx from 'clsx'
 import { PassageViewer } from '../components/Evidence'
-import { Card, ErrorState, Loading, SectionLabel, StatusPill, TierBadge } from '../components/ui'
+import { Card, ErrorState, Loading, Note, SectionLabel, StatusPill, TierBadge } from '../components/ui'
 import { useApp } from '../hooks/app'
 import { useAsync } from '../hooks/useAsync'
 import { useT } from '../i18n'
@@ -95,10 +95,12 @@ function Body({ v }: { v: EvidenceView }) {
 export default function EvidencePage() {
   const { ticker } = useApp()
   const t = useT()
+  const { lang } = useApp()
   const { data, loading, error, reload } = useAsync((s) => s.getEvidence('latest', ticker), [ticker])
   return (
     <>
       <h1 className="mb-5 font-heading text-3xl font-semibold">{t.nav.evidence} <span className="mono text-muted">{ticker}</span></h1>
+      {lang === 'hi' && <div className="mb-4"><Note>{t.englishOnly}</Note></div>}
       {loading && !data ? <Loading rows={3} /> : error || !data ? <ErrorState message={error ?? ''} onRetry={reload} /> : <Body v={data} />}
     </>
   )

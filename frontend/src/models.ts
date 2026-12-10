@@ -36,12 +36,8 @@ export interface Envelope<T> {
   disclaimer_hi: string
 }
 
-export interface PriceSeries {
-  dates: string[]
-  stock: number[]
-  nifty: number[]
-  last_price: number
-}
+export type PriceSeries = S['PriceSeries']
+export type LiveQuote = S['LiveQuote']
 
 export type Glossary = Record<string, { term_en: string; term_hi: string; en: string; hi: string }>
 

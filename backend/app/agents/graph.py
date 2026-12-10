@@ -45,14 +45,15 @@ class VerdictOut(BaseModel):
 
 
 class JudgeOut(BaseModel):
-    thesis: str = ""
+    thesis: str = Field(min_length=20)
     thesis_claim_ids: list[str] = Field(default_factory=list)
     accepted: list[VerdictOut] = Field(default_factory=list)
     rejected: list[VerdictOut] = Field(default_factory=list)
     proposed_shifts: list[ShiftOut] = Field(default_factory=list)
-    why_work: list[str] = Field(default_factory=list)
-    why_fail: list[str] = Field(default_factory=list)
-    change_mind: list[str] = Field(default_factory=list)
+    # required (>=1): an empty list fails validation, which makes the LLM client retry instead of showing blank columns
+    why_work: list[str] = Field(min_length=1)
+    why_fail: list[str] = Field(min_length=1)
+    change_mind: list[str] = Field(min_length=1)
 
 
 class State(TypedDict, total=False):

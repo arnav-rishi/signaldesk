@@ -2637,6 +2637,23 @@
       "type": "array",
       "title": "Hidden Spans"
      },
+     "effective_tier": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "enum": [
+         1,
+         2,
+         3,
+         4
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Effective Tier"
+     },
      "origin": {
       "type": "string",
       "enum": [
@@ -2666,6 +2683,7 @@
      "eligible",
      "gate_reasons",
      "hidden_spans",
+     "effective_tier",
      "origin"
     ],
     "title": "SourceDocument"

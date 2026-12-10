@@ -24,6 +24,17 @@ HEADERS = {
 }
 
 
+# The interactive API docs (Swagger UI / ReDoc) load their scripts and styles from a CDN, so ONLY those two pages get a
+# looser policy. Every real API endpoint keeps `default-src 'none'`.
+DOCS_PATHS = ("/docs", "/redoc")
+DOCS_CSP = (
+    "default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+    "img-src 'self' data: https://fastapi.tiangolo.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; "
+    "connect-src 'self'; worker-src blob:; frame-ancestors 'none'"
+)
+
+
 class SecurityMiddleware(BaseHTTPMiddleware):
     def __init__(self, app: ASGIApp, per_minute: int = 120) -> None:
         super().__init__(app)
@@ -52,4 +63,6 @@ class SecurityMiddleware(BaseHTTPMiddleware):
             return JSONResponse({"detail": "Something went wrong. Please try again."}, status_code=500, headers=HEADERS)
         for k, v in HEADERS.items():
             resp.headers.setdefault(k, v)
+        if request.url.path.rstrip("/") in DOCS_PATHS:
+            resp.headers["Content-Security-Policy"] = DOCS_CSP
         return resp

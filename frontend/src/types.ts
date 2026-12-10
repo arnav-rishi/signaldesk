@@ -1117,6 +1117,8 @@ export interface components {
             gate_reasons: string[];
             /** Hidden Spans */
             hidden_spans: components["schemas"]["HiddenSpan"][];
+            /** Effective Tier */
+            effective_tier: (1 | 2 | 3 | 4) | null;
             /**
              * Origin
              * @default live

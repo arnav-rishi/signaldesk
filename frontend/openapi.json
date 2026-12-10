@@ -83,6 +83,55 @@
     }
    }
   },
+  "/companies/{ticker}/speech": {
+   "get": {
+    "summary": "Speech",
+    "description": "Spoken version of the stored plain-language explanation (Gnani.ai voice). Never speaks caller-supplied text.",
+    "operationId": "speech_companies__ticker__speech_get",
+    "parameters": [
+     {
+      "name": "ticker",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Ticker"
+      }
+     },
+     {
+      "name": "lang",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^(en|hi)$",
+       "default": "en",
+       "title": "Lang"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/companies/{ticker}/prices": {
    "get": {
     "summary": "Prices",

@@ -53,6 +53,7 @@ One command analyses all 10 stocks: `python -m app.cli analyse` (forecast, debat
 - **Off-topic items are ignored:** a judge-added document that is not about a covered company or a market topic (for example a welding-rod datasheet) is kept out of the evidence with the reason `OFF_TOPIC`.
 - **Light and dark themes:** a sun/moon button in the header switches the whole app (it follows your system setting on first visit and remembers your choice). Both palettes pass the same WCAG AA axe checks on every page; charts recolour too.
 - **A guide that gets out of the way:** Sigi's panel can be enlarged, and its question list can be hidden so it never covers the page.
+- **Never a blank or stale-looking load:** a branded splash is painted by `index.html` before any JavaScript runs, a thin progress line tracks real in-flight requests along the top, and the loading card says what is happening, shows a progress bar and elapsed seconds, and explains when a free server is waking up. The run chip reads "Connecting to live data…" until real data arrives.
 - **Instant first page:** the server boots straight into a real, labelled snapshot of a completed live run ("Snapshot data" pill), then refreshes from live sources in the background. A judge's rerun never waits for that refresh.
 - **Deterministic shocks:** an item that cannot enter the evidence (quarantined, sanitised, pending) skips the debate entirely, so the forecast is unchanged by construction, not by luck.
 
@@ -107,8 +108,8 @@ All code in this repository was written during the hackathon window; open-source
 
 ## Testing (real numbers)
 - Backend: **189 pytest tests** (offline, no network, no key), about 82% line coverage; `ruff` and `mypy` clean. The uncovered lines are mostly the live-network fetchers and the CLI, which are exercised by the live runs and e2e below.
-- Frontend: **25 Vitest tests**; strict TypeScript, no `any`.
-- End to end (live local stack): **29 Playwright tests**: the three shocks, a pasted-no-URL rate hike and an off-topic document through the real UI; **axe zero violations on 7 pages x 2 languages in dark, and on 7 pages in light**; skip link; no horizontal scroll at 390 px.
+- Frontend: **27 Vitest tests**; strict TypeScript, no `any`.
+- End to end (live local stack): **30 Playwright tests**: the three shocks, a pasted-no-URL rate hike and an off-topic document through the real UI; **axe zero violations on 7 pages x 2 languages in dark, and on 7 pages in light**; skip link; no horizontal scroll at 390 px.
 - CI: lint + tests for both halves, a build, and a check that generated types match the backend schema. See [`docs/TESTING.md`](docs/TESTING.md), [`docs/ACCESSIBILITY.md`](docs/ACCESSIBILITY.md).
 
 ## Repo map

@@ -17,7 +17,8 @@ export const en = {
   retry: 'Try again',
   company: 'Company',
   nav: { desk: 'Desk', debate: 'Debate', evidence: 'Evidence', integrity: 'Integrity', portfolio: 'Portfolio', judge: 'Judge', calibration: 'Calibration' },
-  run: { label: 'Run', ago: 'ago', dataAsOf: 'data as of', live: 'Live', waiting: 'Waiting for the first run' },
+  loadStage: { one: 'Loading the latest signal…', two: 'Fetching live NSE prices and the latest analysis…', three: 'Still working. The server may be waking up…', wake: 'Free servers go to sleep when idle. The first load after a quiet spell can take up to a minute; the page will fill in by itself.' },
+  run: { connecting: 'Connecting to live data…', label: 'Run', ago: 'ago', dataAsOf: 'data as of', live: 'Live', waiting: 'Waiting for the first run' },
   desk: {
     sections: { forecast: 'Forecast', thesis: 'Thesis', columns: 'Reasoning', chart: 'Price vs NIFTY 50', facts: 'Key facts' },
     interval: '80% interval',

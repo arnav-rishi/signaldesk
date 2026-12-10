@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getSource, type DataSource } from '../api/source'
 import type { Envelope } from '../models'
 import { useApp } from './app'
+import { progressBegin, progressEnd } from './progress'
 
 export interface Async<T> {
   data: T | null
@@ -16,11 +17,14 @@ export function useAsync<T>(fn: (src: DataSource) => Promise<Envelope<T>>, deps:
   const [state, setState] = useState<{ data: T | null; loading: boolean; error: string | null }>({ data: null, loading: true, error: null })
   const [nonce, setNonce] = useState(0)
   const retries = useRef(0)
+  const holding = useRef(false)
   const fnRef = useRef(fn)
   fnRef.current = fn
 
   useEffect(() => {
     let alive = true
+    const end = () => { if (holding.current) { holding.current = false; progressEnd() } }
+    if (!holding.current) { holding.current = true; progressBegin() }
     let timer: ReturnType<typeof setTimeout> | undefined
     setState((s) => ({ ...s, loading: true, error: null }))
     getSource()
@@ -28,6 +32,7 @@ export function useAsync<T>(fn: (src: DataSource) => Promise<Envelope<T>>, deps:
       .then((env) => {
         if (!alive) return
         retries.current = 0
+        end()
         reportMeta(env.meta)
         reportDisclaimer(env.disclaimer, env.disclaimer_hi)
         setState({ data: env.data, loading: false, error: null })
@@ -41,11 +46,13 @@ export function useAsync<T>(fn: (src: DataSource) => Promise<Envelope<T>>, deps:
           timer = setTimeout(() => setNonce((n) => n + 1), 4000)
           return
         }
+        end()
         setState({ data: null, loading: false, error: msg })
       })
     return () => {
       alive = false
       if (timer) clearTimeout(timer)
+      end()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, version, nonce])

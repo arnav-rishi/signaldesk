@@ -8,7 +8,7 @@
 | Types sync | openapi-typescript | CI job `types-in-sync` | none | `src/types.ts` equals what the backend generates |
 | End-to-end | Playwright | `frontend/e2e` | **live local stack** | the three Market Shocks + pasted-no-URL through the real UI; axe on every page x 2 languages; skip link; 390 px overflow |
 
-Counts at the time of writing: **199** backend, **25** frontend, **29** end-to-end (24 accessibility/responsive/theme + 5 shocks).
+Counts at the time of writing: **199** backend, **27** frontend, **30** end-to-end (25 accessibility/responsive/theme/loading + 5 shocks).
 
 Run: `make test`, `make lint`, `make e2e` (needs `make dev-api` and `make dev-web`).
 

@@ -19,7 +19,8 @@ export const hi: Dict = {
   retry: 'फिर कोशिश करें',
   company: 'कंपनी',
   nav: { desk: 'डेस्क', debate: 'बहस', evidence: 'प्रमाण', integrity: 'अखंडता', portfolio: 'पोर्टफोलियो', judge: 'जज', calibration: 'अंशांकन' },
-  run: { label: 'रन', ago: 'पहले', dataAsOf: 'डेटा की तारीख', live: 'लाइव', waiting: 'पहले रन की प्रतीक्षा' },
+  loadStage: { one: 'ताज़ा संकेत लोड हो रहे हैं…', two: 'लाइव NSE भाव और ताज़ा विश्लेषण लाए जा रहे हैं…', three: 'काम जारी है। सर्वर शायद जाग रहा है…', wake: 'मुफ़्त सर्वर खाली रहने पर सो जाते हैं। थोड़ी देर बाद पहला लोड एक मिनट तक ले सकता है; पेज अपने आप भर जाएगा।' },
+  run: { connecting: 'लाइव डेटा से जुड़ रहे हैं…', label: 'रन', ago: 'पहले', dataAsOf: 'डेटा की तारीख', live: 'लाइव', waiting: 'पहले रन की प्रतीक्षा' },
   desk: {
     sections: { forecast: 'पूर्वानुमान', thesis: 'निष्कर्ष', columns: 'तर्क', chart: 'कीमत बनाम निफ्टी 50', facts: 'मुख्य तथ्य' },
     interval: '80% दायरा',

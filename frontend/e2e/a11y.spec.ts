@@ -58,3 +58,12 @@ test('mobile 390px: no horizontal scroll on every page', async ({ page }) => {
     expect(overflow, `horizontal overflow on ${p}`).toBeLessThanOrEqual(1)
   }
 })
+
+test('a slow server never shows a blank or stale page: splash, top bar and a staged progress bar', async ({ page }) => {
+  await page.route('**/companies/HDFCBANK/forecast', async (route) => { await new Promise((r) => setTimeout(r, 4500)); await route.continue() })
+  await page.goto('/')
+  await expect(page.getByRole('progressbar').first()).toBeVisible()      // staged loading state, with its own progress bar
+  await expect(page.getByText('Loading the latest signal…').first()).toBeVisible()
+  await expect(page.getByText(/likely to beat NIFTY 50/)).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByRole('progressbar')).toHaveCount(0)              // and it all disappears once data is in
+})

@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, CircleHelp, Clock, Info, ShieldAlert, Shie
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { useT } from '../i18n'
+import { useInflight } from '../hooks/progress'
 import { Mascot } from './Mascot'
 
 export function SectionLabel({ n, children }: { n: string; children: ReactNode }) {
@@ -113,13 +114,53 @@ export function Skeleton({ className }: { className?: string }) {
   return <div aria-hidden="true" className={clsx('animate-pulse rounded-xl bg-raised', className)} />
 }
 
+/** Thin bar across the very top of the page. It moves only while real requests are in flight. */
+export function TopProgress() {
+  const n = useInflight()
+  const [w, setW] = useState(0)
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    if (n > 0) {
+      setShow(true)
+      setW((p) => (p < 12 ? 12 : p))
+      const id = setInterval(() => setW((p) => p + (92 - p) * 0.12), 300)
+      return () => clearInterval(id)
+    }
+    setW(100)
+    const id = setTimeout(() => { setShow(false); setW(0) }, 450)
+    return () => clearTimeout(id)
+  }, [n])
+  return (
+    <div aria-hidden="true" className={clsx('pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 transition-opacity duration-300', show ? 'opacity-100' : 'opacity-0')}>
+      <div className="h-1 bg-up transition-[width] duration-300 ease-out" style={{ width: `${w}%` }} />
+    </div>
+  )
+}
+
+/** Loading state that says what is happening and for how long, so a slow first load never looks stale or broken. */
 export function Loading({ rows = 3 }: { rows?: number }) {
   const t = useT()
+  const [secs, setSecs] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setSecs((s) => s + 1), 1000)
+    return () => clearInterval(id)
+  }, [])
+  const stage = secs < 4 ? t.loadStage.one : secs < 10 ? t.loadStage.two : t.loadStage.three
+  const pct = Math.min(94, Math.round(100 * (1 - Math.exp(-secs / 9))))
   return (
-    <div role="status" aria-live="polite" className="space-y-3">
-      <div className="flex items-center gap-3 text-sm text-muted">
-        <Mascot size={36} mood="think" />
-        <span>{t.loadingSigi}</span>
+    <div role="status" aria-live="polite" className="space-y-4">
+      <div className="card p-4">
+        <div className="flex items-center gap-3">
+          <Mascot size={40} mood="think" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">{stage}</p>
+            <div role="progressbar" aria-label={t.loading} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="mt-2 h-2 overflow-hidden rounded-full bg-raised">
+              <div className="h-2 rounded-full bg-up transition-[width] duration-700" style={{ width: `${pct}%` }} />
+            </div>
+          </div>
+          <span className="mono shrink-0 text-xs text-muted">{secs}s</span>
+        </div>
+        {secs >= 10 && <p className="mt-3 text-xs text-muted">{t.loadStage.wake}</p>}
       </div>
       {Array.from({ length: rows }, (_, i) => <Skeleton key={i} className="h-24" />)}
     </div>

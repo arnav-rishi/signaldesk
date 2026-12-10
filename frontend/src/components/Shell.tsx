@@ -6,7 +6,7 @@ import { useApp } from '../hooks/app'
 import { useAsync } from '../hooks/useAsync'
 import { useT } from '../i18n'
 import { HelpBot } from './HelpBot'
-import { Loading, StatusPill, timeAgo } from './ui'
+import { Loading, StatusPill, TopProgress, timeAgo } from './ui'
 import { CloudOff, Radio } from 'lucide-react'
 
 const NAV: { to: string; key: 'desk' | 'debate' | 'evidence' | 'integrity' | 'portfolio' | 'judge' | 'calibration'; icon: LucideIcon }[] = [
@@ -35,7 +35,7 @@ function Seg<T extends string>({ label, value, options, onChange }: { label: str
 function RunChip() {
   const { meta, lang } = useApp()
   const t = useT()
-  if (!meta?.run_id) return <StatusPill tone="muted" icon={Activity}>{t.run.waiting}</StatusPill>
+  if (!meta?.run_id) return <StatusPill tone="muted" icon={Activity}>{t.run.connecting}</StatusPill>
   const asOf = meta.data_as_of
     ? new Date(meta.data_as_of.endsWith('Z') ? meta.data_as_of : meta.data_as_of + 'Z').toLocaleTimeString(lang === 'hi' ? 'hi-IN' : 'en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata', hour12: false })
     : ''
@@ -58,6 +58,7 @@ export function Shell() {
 
   return (
     <div className="min-h-screen md:pl-20">
+      <TopProgress />
       <a href="#main" className="skip-link">{t.skip}</a>
 
       <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">

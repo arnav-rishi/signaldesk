@@ -135,3 +135,22 @@ describe('RunProgress', () => {
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100')
   })
 })
+
+describe('loading experience', () => {
+  it('Loading says what is happening and shows a progressbar from the first second', async () => {
+    const { Loading } = await import('../components/ui')
+    render(<Loading rows={1} />)
+    expect(screen.getByText('Loading the latest signal…')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0')
+  })
+  it('the in-flight counter drives the top bar and never goes negative', async () => {
+    const { progressBegin, progressEnd, useInflight } = await import('../hooks/progress')
+    const { renderHook, act } = await import('@testing-library/react')
+    const { result } = renderHook(() => useInflight())
+    expect(result.current).toBe(0)
+    act(() => { progressBegin(); progressBegin() })
+    expect(result.current).toBe(2)
+    act(() => { progressEnd(); progressEnd(); progressEnd() })
+    expect(result.current).toBe(0)
+  })
+})
